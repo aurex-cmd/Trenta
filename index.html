@@ -212,6 +212,34 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 .sheet{position:fixed;inset:0;z-index:35;background:rgba(6,20,26,.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet-in{background:var(--bg);width:100%;max-width:560px;max-height:82vh;overflow:auto;border-radius:24px 24px 0 0;display:flex;flex-direction:column;gap:10px;
   padding:18px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.exd{position:fixed;inset:0;z-index:36;background:rgba(6,20,26,.5);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .22s ease}
+.exd.show{opacity:1}
+.exd[hidden]{display:none!important}
+.exd-in{position:relative;background:var(--bg);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;transform:translateY(24px);transition:transform .28s cubic-bezier(.2,.9,.3,1)}
+.exd.show .exd-in{transform:none}
+@media (min-width:640px){.exd{align-items:center}.exd-in{border-radius:26px}}
+.exd-media{position:relative;aspect-ratio:1/1;max-height:56vh;width:100%;background:var(--grad);overflow:hidden}
+.exd-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.exd-media img.f1{opacity:0}
+.exd-media.loop img.f1{animation:altf 2.4s ease-in-out infinite}
+.exd-media .lbl{position:absolute;left:14px;bottom:14px;display:flex;gap:6px}
+.exd-media .lbl span{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.9);color:#0C2630}
+.exd-media.loop .lbl .a{animation:lblA 2.4s ease-in-out infinite}
+.exd-media.loop .lbl .b{animation:lblB 2.4s ease-in-out infinite}
+@keyframes lblA{0%,38%{opacity:1}50%,88%{opacity:.35}100%{opacity:1}}
+@keyframes lblB{0%,38%{opacity:.35}50%,88%{opacity:1}100%{opacity:.35}}
+.exd-x{position:absolute;top:12px;right:12px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#0C2630;display:grid;place-items:center;z-index:2}
+.exd-x svg{width:18px;height:18px}
+.exd-body{padding:18px 20px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px}
+.exd-body h2{font-family:var(--f-display);font-weight:700;font-size:22px;line-height:1.15;letter-spacing:-.02em;margin:0}
+.exd-meta{color:var(--muted);font-size:14px;margin:0 0 6px}
+.exd-body h3{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 0 0}
+.exd-body p{margin:0}
+.exd-tip{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-size:21px;line-height:1.25;color:var(--ink)}
+.exd-act{margin-top:14px;border:0;border-radius:999px;padding:12px 16px;background:var(--soft);color:var(--ink);font:inherit;font-weight:700;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.exd-act svg{width:15px;height:15px}
+@media (prefers-reduced-motion:reduce){.exd-media.loop img.f1{animation-duration:5s}}
+[data-ex]{cursor:pointer}
 .sheet-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .sheet-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .pick{width:100%;border:0;background:var(--soft);border-radius:16px;padding:8px;display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;text-align:left}
@@ -334,7 +362,7 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 
     <div>
       <div class="sec-head"><h2 class="h2">Riepilogo</h2></div>
-      <p class="sum-hint">Tutta la sessione in ordine: riscaldamento, circuito e allungamenti finali. Apri una parte per vedere gli esercizi; tocca una foto per vedere il movimento.</p>
+      <p class="sum-hint">Tutta la sessione in ordine: riscaldamento, circuito e allungamenti finali. Apri una parte per vedere gli esercizi; tocca un esercizio per le istruzioni e il movimento.</p>
       <div class="sum" id="sum"></div>
     </div>
 
@@ -345,7 +373,7 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
       <p class="note" id="fix-list"></p>
       <p class="lab">Satelliti</p>
       <div class="seg" id="sats" role="group" aria-label="Numero di satelliti"></div>
-      <p class="note">Esercizi in più accanto ai fissi, scelti tra quelli adatti alla zona. Tocca il nome di un esercizio per sceglierlo tu, oppure ⇄ per cambiarlo al volo.</p>
+      <p class="note">Esercizi in più accanto ai fissi, scelti tra quelli adatti alla zona. Tocca la foto per le istruzioni, il nome per sceglierne un altro, oppure ⇄ per cambiarlo al volo.</p>
       <p class="lab">Durata</p>
       <div class="seg" id="dur" role="group" aria-label="Durata in minuti"></div>
       <p class="lab">Attrezzatura</p>
@@ -400,6 +428,22 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 </div>
 
 <div class="toast" id="toast" hidden></div>
+
+<div class="exd" id="exd" hidden role="dialog" aria-modal="true" aria-labelledby="exd-title">
+  <div class="exd-in">
+    <div class="exd-media" id="exd-media"></div>
+    <button type="button" class="exd-x" id="exd-x" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="exd-body">
+      <h2 id="exd-title"></h2>
+      <p class="exd-meta" id="exd-meta"></p>
+      <h3>Come si fa</h3>
+      <p id="exd-how"></p>
+      <h3 id="exd-tip-h">A cosa fare attenzione</h3>
+      <p class="exd-tip" id="exd-tip"></p>
+      <button type="button" class="exd-act" id="exd-swap" hidden>Scegli un altro esercizio</button>
+    </div>
+  </div>
+</div>
 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
   <div class="sheet-in">
@@ -694,6 +738,41 @@ function cardPic(id, name, k){
   const a = src(id,k), b = STUDIO[id] && STUDIO[id].f>1 ? src(id,1-k) : null;
   return pic(id, name, k) + (b && a ? `<img class="alt" src="${b}" alt="" loading="lazy" decoding="async">` : '');
 }
+/* scheda dell'esercizio: istruzioni e partenza/arrivo in loop */
+const findEx = id => exById(id) || WARM.find(w => w.id===id) || COOL.find(w => w.id===id) || (ROW_WARM.id===id ? ROW_WARM : null);
+let exdIdx = null;
+function openEx(id, q, i){
+  const e = findEx(id); if(!e) return;
+  exdIdx = (i===undefined || i==='') ? null : +i;
+  const two = STUDIO[id] && STUDIO[id].f>1;
+  const m = $('exd-media');
+  m.className = 'exd-media' + (two ? ' loop' : '');
+  m.innerHTML = STUDIO[id]
+    ? `<img class="f0" src="${src(id,0,'c')}" alt="">${two ? `<img class="f1" src="${src(id,1,'c')}" alt=""><div class="lbl"><span class="a">Partenza</span><span class="b">Arrivo</span></div>` : ''}`
+    : pic(id, e.n, 0);
+  $('exd-title').textContent = e.n;
+  $('exd-meta').textContent = [e.eq ? EQ[e.eq] : '', q || e.r || '', e.lv ? LEVELS[e.lv] : ''].filter(Boolean).join(' · ');
+  $('exd-how').textContent = e.c || '';
+  const tip = TIP[id] || ''; $('exd-tip').textContent = tip; $('exd-tip').hidden = $('exd-tip-h').hidden = !tip;
+  $('exd-swap').hidden = exdIdx===null;
+  const d = $('exd'); d.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('show')));
+  document.documentElement.style.overflow = 'hidden';
+  $('exd-x').focus({preventScroll:true});
+}
+function closeEx(){
+  const d = $('exd'); if(d.hidden) return; d.classList.remove('show');
+  document.documentElement.style.overflow = '';
+  setTimeout(() => { d.hidden = true; $('exd-media').innerHTML = ''; }, 230);
+}
+$('exd').addEventListener('click', ev => { if(ev.target.id==='exd' || ev.target.closest('#exd-x')) closeEx(); });
+$('exd-swap').onclick = () => { const i = exdIdx; closeEx(); if(i!==null) setTimeout(() => openPicker(i), 240); };
+addEventListener('keydown', ev => { if(ev.key==='Escape' && !$('exd').hidden) closeEx(); });
+function bindEx(root){
+  root.querySelectorAll('[data-ex]').forEach(el => {
+    const go = () => openEx(el.dataset.ex, el.dataset.q, el.dataset.i);
+    el.onclick = go; el.onkeydown = ev => { if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); go(); } };
+  });
+}
 function bindAnim(root){
   root.querySelectorAll('.ph.anim').forEach(el => { const t = () => { const on = !el.classList.contains('play'); document.querySelectorAll('.ph.play').forEach(x => x.classList.remove('play')); if(on) el.classList.add('play'); };
     el.onclick = t; el.onkeydown = ev => { if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); t(); } }; });
@@ -960,7 +1039,7 @@ function renderSession(){
   $('rail-aside').textContent = `${m.ex.length} esercizi × ${m.rounds}`;
   $('rail').innerHTML = m.ex.map((e,i)=>`
     <div class="xcard">
-      <div class="ph${STUDIO[e.id]?' anim':''}" role="button" tabindex="0" aria-label="Mostra partenza e arrivo di ${esc(e.n)}">${cardPic(e.id, e.n, 0)}<span class="idx">${i+1}</span>${e.fix?'<span class="fixb">Fisso</span>':''}
+      <div class="ph" data-ex="${e.id}" data-q="${esc(e.r)}" data-i="${i}" role="button" tabindex="0" aria-label="Istruzioni per ${esc(e.n)}">${pic(e.id, e.n, 0)}<span class="idx">${i+1}</span>${e.fix?'<span class="fixb">Fisso</span>':''}
         <button type="button" class="swap" id="swap-${i}" data-i="${i}" aria-label="Cambia ${esc(e.n)} con un altro a caso" title="Cambia a caso (tieni premuto per l’elenco)">${SWAP_SVG}</button></div>
       <div class="nm" data-pick="${i}" role="button" tabindex="0" aria-label="Scegli dall’elenco un esercizio al posto di ${esc(e.n)}"><div class="name">${esc(e.n)}</div><div class="sub">${EQ[e.eq]} · ${esc(e.r)}</div></div>
     </div>`).join('');
@@ -970,13 +1049,13 @@ function renderSession(){
     b.oncontextmenu = ev => ev.preventDefault();
     b.onclick = ev => { ev.stopPropagation(); if(long){ long = false; return; } swap(+b.dataset.i); }; b.onkeydown = ev => ev.stopPropagation(); });
   $('rail').querySelectorAll('[data-pick]').forEach(el => { el.onclick = () => openPicker(+el.dataset.pick); el.onkeydown = ev => { if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); openPicker(+el.dataset.pick); } }; });
-  bindAnim($('rail'));
+  bindEx($('rail'));
   const row = (key, title, meta, thumbId, thumbName, items) => `
     <details id="sum-${key}">
       <summary><div class="th">${pic(thumbId, thumbName, 0)}</div><div class="t"><b>${title}</b><span>${meta}</span></div>${CHEV}</summary>
       <ol>${items}</ol>
     </details>`;
-  const li = (id, n, c, q) => `<li><div class="ph${STUDIO[id]?' anim':''}" role="button" tabindex="0" aria-label="Mostra partenza e arrivo di ${esc(n)}">${cardPic(id, n, 0)}</div><div><b>${esc(n)}</b>${c?`<small>${esc(c)}</small>`:''}</div><span class="q">${q}</span></li>`;
+  const li = (id, n, c, q) => `<li data-ex="${id}" data-q="${q}" role="button" tabindex="0" aria-label="Istruzioni per ${esc(n)}"><div class="ph">${pic(id, n, 0)}</div><div><b>${esc(n)}</b>${c?`<small>${esc(c)}</small>`:''}</div><span class="q">${q}</span></li>`;
   $('sum').innerHTML =
     row('warm','Riscaldamento', `${s.warm.length} esercizi · ${fmt(sum(s.warm))}`, s.warm[0].id, s.warm[0].n,
       s.warm.map(w=>li(w.id, w.n, w.c, fmt(w.dur))).join('')) +
@@ -984,7 +1063,7 @@ function renderSession(){
       m.ex.map(e=>li(e.id, e.n, (e.fix?'Fisso · ':'')+EQ[e.eq], esc(e.r))).join('')) +
     row('cool','Defaticamento', `${s.cool.length} allungamenti · ${fmt(sum(s.cool))}`, s.cool[2].id, s.cool[2].n,
       s.cool.map(w=>li(w.id, w.n, w.c, fmt(w.dur))).join(''));
-  bindAnim($('sum'));
+  bindEx($('sum'));
   $('start-t').textContent = fmt(tot);
 }
 
@@ -998,10 +1077,10 @@ function renderLib(){
   $('lib').innerHTML = groups.map(([p,items]) => `
     <div class="libsec"><h3 class="h2">${PATN[p]}</h3>
       <div class="grid">${items.map(e=>`
-        <div class="xcard"><div class="ph${STUDIO[e.id]?' anim':''}" role="button" tabindex="0" aria-label="Mostra partenza e arrivo di ${esc(e.n)}">${cardPic(e.id, e.n, 0)}</div>
+        <div class="xcard" data-ex="${e.id}" data-q="${esc(e.r)}" role="button" tabindex="0" aria-label="Istruzioni per ${esc(e.n)}"><div class="ph">${pic(e.id, e.n, 0)}</div>
           <div><div class="name">${esc(e.n)}</div><div class="sub">${EQ[e.eq]} · ${LEVELS[e.lv]}</div><div class="sub">${esc(e.c)}</div></div></div>`).join('')}
       </div></div>`).join('');
-  bindAnim($('lib'));
+  bindEx($('lib'));
 }
 
 /* ---------- tabs ---------- */
