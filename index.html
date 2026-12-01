@@ -215,10 +215,10 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 .exd{position:fixed;inset:0;z-index:36;background:rgba(6,20,26,.5);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .22s ease}
 .exd.show{opacity:1}
 .exd[hidden]{display:none!important}
-.exd-in{position:relative;background:var(--bg);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;transform:translateY(24px);transition:transform .28s cubic-bezier(.2,.9,.3,1)}
+.exd-in{position:relative;background:var(--bg);width:100%;max-width:520px;height:min(90vh,860px);display:flex;flex-direction:column;overflow:hidden;border-radius:26px 26px 0 0;transform:translateY(24px);transition:transform .28s cubic-bezier(.2,.9,.3,1)}
 .exd.show .exd-in{transform:none}
 @media (min-width:640px){.exd{align-items:center}.exd-in{border-radius:26px}}
-.exd-media{position:relative;aspect-ratio:1/1;max-height:56vh;width:100%;background:var(--grad);overflow:hidden}
+.exd-media{position:relative;flex:none;aspect-ratio:1/1;max-height:46vh;width:100%;background:var(--grad);overflow:hidden}
 .exd-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .exd-media img.f1{opacity:0}
 .exd-media.loop img.f1{animation:altf 2.4s ease-in-out infinite}
@@ -230,7 +230,11 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 @keyframes lblB{0%,38%{opacity:.35}50%,88%{opacity:1}100%{opacity:.35}}
 .exd-x{position:absolute;top:12px;right:12px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#0C2630;display:grid;place-items:center;z-index:2}
 .exd-x svg{width:18px;height:18px}
-.exd-body{padding:18px 20px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px}
+.exd-body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:18px 20px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px}
+.exd-steps{list-style:none;margin:4px 0 0;padding:0;counter-reset:st;display:flex;flex-direction:column;gap:9px}
+.exd-steps li{counter-increment:st;display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;font-size:15px;line-height:1.45}
+.exd-steps li::before{content:counter(st);width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--ink);font-size:12px;font-weight:800;display:grid;place-items:center;margin-top:1px}
+.exd-act{flex:none}
 .exd-body h2{font-family:var(--f-display);font-weight:700;font-size:22px;line-height:1.15;letter-spacing:-.02em;margin:0}
 .exd-meta{color:var(--muted);font-size:14px;margin:0 0 6px}
 .exd-body h3{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 0 0}
@@ -433,11 +437,11 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
   <div class="exd-in">
     <div class="exd-media" id="exd-media"></div>
     <button type="button" class="exd-x" id="exd-x" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div class="exd-body">
+    <div class="exd-body" id="exd-body">
       <h2 id="exd-title"></h2>
       <p class="exd-meta" id="exd-meta"></p>
       <h3>Come si fa</h3>
-      <p id="exd-how"></p>
+      <ol class="exd-steps" id="exd-how"></ol>
       <h3 id="exd-tip-h">A cosa fare attenzione</h3>
       <p class="exd-tip" id="exd-tip"></p>
       <button type="button" class="exd-act" id="exd-swap" hidden>Scegli un altro esercizio</button>
@@ -738,6 +742,88 @@ function cardPic(id, name, k){
   const a = src(id,k), b = STUDIO[id] && STUDIO[id].f>1 ? src(id,1-k) : null;
   return pic(id, name, k) + (b && a ? `<img class="alt" src="${b}" alt="" loading="lazy" decoding="async">` : '');
 }
+/* Istruzioni passo per passo, mostrate nella scheda dell'esercizio */
+const HOW = {
+  sq1:['Piedi alla larghezza delle spalle, punte leggermente in fuori, braccia tese in avanti.','Porta il bacino indietro e in basso, come per sederti su una sedia.','Scendi finché le cosce sono parallele al pavimento: talloni a terra, ginocchia nella direzione delle punte.','Risali spingendo con tutto il piede e stendi bene le anche in alto.'],
+  sq2:['Piedi alla larghezza delle spalle, scendi in un mezzo squat portando le braccia indietro.','Spingi forte con le gambe e salta verso l’alto, slanciando le braccia sopra la testa.','Atterra morbido sugli avampiedi e poi sui talloni, con le ginocchia leggermente piegate.','Accompagna l’atterraggio nel mezzo squat e riparti subito con il salto successivo.'],
+  sq3:['Piedi alla larghezza delle spalle, braccia tese in avanti.','Scendi in squat finché le cosce sono parallele al pavimento.','Resta fermo in basso: petto alto, peso sui talloni, ginocchia in linea con le punte.','Respira con calma per tutto il tempo e non lasciar cedere la posizione.'],
+  sq4:['Tieni il manubrio in verticale contro il petto, con le mani sotto la testa del peso.','Piedi un po’ più larghi delle spalle, punte leggermente in fuori.','Scendi tra le ginocchia tenendo il busto dritto, finché i gomiti sfiorano l’interno delle ginocchia.','Risali spingendo con i talloni, senza allontanare il manubrio dal petto.'],
+  sq5:['In piedi con un manubrio per mano, braccia distese lungo i fianchi.','Porta il bacino indietro e scendi in squat in circa 2 secondi, con il busto alto.','Arriva con le cosce parallele al pavimento, i manubri restano ai lati.','Risali spingendo con tutto il piede, senza slanciare le braccia.'],
+  sq6:['Tieni il kettlebell per le due “corna” della maniglia, vicino al petto e con i gomiti in basso.','Piedi un po’ più larghi delle spalle, punte leggermente in fuori.','Scendi in squat a petto aperto, i gomiti tra le ginocchia.','Risali spingendo con i talloni, il kettlebell resta attaccato al petto.'],
+  sq7:['Porta due kettlebell in rack: maniglie in mano, pesi appoggiati sugli avambracci e sulle spalle, polsi dritti.','Gomiti stretti davanti al busto, addome contratto.','Scendi in squat profondo tenendo il busto il più possibile verticale.','Risali spingendo con tutto il piede, senza lasciare che i pesi ti tirino in avanti.'],
+  lu1:['In piedi a piedi uniti, mani sui fianchi.','Fai un passo lungo in avanti e scendi finché il ginocchio dietro sfiora il pavimento.','Il busto resta verticale e il ginocchio davanti sopra la caviglia.','Spingi con il tallone davanti, torna su e ripeti con l’altra gamba.'],
+  lu2:['In piedi a piedi uniti, mani sui fianchi.','Fai un passo lungo all’indietro con una gamba.','Scendi finché il ginocchio dietro sfiora il pavimento; il peso resta sulla gamba davanti.','Spingi con il piede davanti per tornare in piedi e alterna le gambe.'],
+  lu3:['Mettiti a passo lungo: un piede avanti, uno indietro sull’avampiede, mani sui fianchi.','Tieni i piedi fermi per tutta la serie.','Scendi in verticale finché il ginocchio dietro sfiora il pavimento.','Risali spingendo con la gamba davanti. Finite le ripetizioni, cambia gamba.'],
+  lu4:['In piedi con un manubrio per mano lungo i fianchi, spalle basse.','Fai un passo lungo in avanti e scendi finché il ginocchio dietro sfiora il pavimento.','I manubri restano fermi ai lati, il busto dritto.','Spingi con il tallone davanti per tornare su e alterna le gambe.'],
+  lu5:['In piedi davanti a un gradino o un box stabile, un manubrio per mano.','Appoggia tutto il piede sul gradino.','Spingi con quel piede e sali fino a stendere la gamba, portando in alto l’altro ginocchio.','Scendi controllato con la stessa gamba con cui eri salito. Finita la serie, cambia gamba.'],
+  lu6:['In piedi con un manubrio per mano lungo i fianchi.','Fai un passo lungo all’indietro.','Scendi lento finché il ginocchio dietro sfiora il pavimento, busto alto.','Spingi con la gamba davanti per tornare su e alterna.'],
+  pu1:['Mani su una panca, un tavolo o un gradino stabile, poco più larghe delle spalle.','Porta indietro i piedi finché il corpo è in linea dalla testa ai talloni.','Piega i gomiti a circa 45° e porta il petto vicino al bordo.','Spingi via il bordo fino a braccia tese, senza far cedere il bacino.'],
+  pu2:['Mani a terra poco più larghe delle spalle, gambe tese, corpo in linea.','Contrai addome e glutei.','Scendi piegando i gomiti a circa 45° finché il petto è vicino al pavimento.','Spingi via il pavimento fino a braccia tese. Se serve, appoggia le ginocchia.'],
+  pu3:['Piedi su una sedia o un box, mani a terra poco più larghe delle spalle.','Corpo rigido e in linea, addome contratto.','Scendi controllato finché il petto è vicino al pavimento.','Spingi fino a braccia tese senza lasciar scendere il bacino.'],
+  pu4:['Sdraiato a terra, ginocchia piegate, un manubrio per mano sopra il petto.','Scendi piegando i gomiti finché le braccia toccano piano il pavimento.','Fai una breve pausa, senza rilasciare il peso.','Spingi i manubri verso il soffitto fino a braccia tese.'],
+  pu5:['In piedi, manubri all’altezza delle spalle, palmi in avanti.','Contrai addome e glutei per non inarcare la schiena.','Spingi i manubri sopra la testa fino a braccia tese.','Scendi controllato fino alle spalle.'],
+  pu6:['Kettlebell in rack su una spalla, piedi alla larghezza delle anche.','Piega leggermente le ginocchia, un piccolo affondo in verticale.','Stendi le gambe di scatto e usa la spinta per portare il kettlebell sopra la testa.','Blocca il braccio teso in alto e riporta il peso al rack. Finita la serie, cambia braccio.'],
+  pu7:['Kettlebell in rack: avambraccio verticale, peso appoggiato sull’esterno del braccio.','Gambe ferme e tese, addome e glutei contratti.','Spingi il kettlebell sopra la testa solo con il braccio, senza piegare le ginocchia.','Riportalo lentamente al rack. Finita la serie, cambia braccio.'],
+  pu8:['Sdraiato a terra, ginocchia piegate, kettlebell nella mano vicino al petto.','Gomito e braccio appoggiati a terra, polso dritto.','Spingi il kettlebell verso il soffitto fino a braccio teso.','Torna giù controllato finché il gomito tocca terra. Finita la serie, cambia braccio.'],
+  hi1:['Sdraiato sulla schiena, ginocchia piegate, piedi a terra vicino ai glutei.','Braccia lungo i fianchi.','Spingi con i talloni e solleva il bacino finché il corpo è in linea dalle spalle alle ginocchia.','Stringi i glutei per 1 secondo in alto e scendi lento.'],
+  hi2:['Sdraiato sulla schiena, un piede a terra, l’altra gamba tesa in alto.','Braccia lungo i fianchi.','Spingi con il tallone a terra e solleva il bacino.','Tieni il bacino dritto, senza far scendere un lato. Finita la serie, cambia gamba.'],
+  hi3:['In piedi, piedi alla larghezza delle anche, mani dietro la testa.','Ginocchia leggermente piegate e ferme.','Porta il bacino indietro e inclina il busto in avanti con la schiena piatta, finché senti tirare dietro le cosce.','Torna su spingendo il bacino in avanti e stringendo i glutei.'],
+  hi4:['In piedi, un manubrio per mano davanti alle cosce.','Ginocchia appena piegate, porta il bacino indietro.','Fai scivolare i manubri lungo le gambe fino a metà tibia, con la schiena dritta.','Risali spingendo il bacino in avanti e stringendo i glutei.'],
+  hi5:['In piedi su una gamba, kettlebell in una mano.','Inclina il busto in avanti mentre la gamba libera si stende all’indietro.','Scendi finché busto e gamba sono quasi paralleli al pavimento, anche e spalle allineate.','Torna su con controllo. Finita la serie, cambia gamba.'],
+  hi6:['Piedi un po’ più larghi delle spalle, kettlebell a terra davanti a te.','Afferralo con due mani e lancialo all’indietro tra le gambe, con la schiena piatta.','Stendi le anche di scatto: il kettlebell sale fino all’altezza del petto, le braccia accompagnano soltanto.','Lascialo ricadere tra le gambe piegando le anche e riparti subito.'],
+  hi7:['Kettlebell a terra tra i piedi, scendi in squat con la schiena piatta e afferralo con una mano.','Spingi con le gambe e stendi le anche di scatto.','Tieni il kettlebell vicino al corpo e fallo ruotare attorno al polso fino al rack sulla spalla.','Riportalo a terra con controllo. Finita la serie, cambia mano.'],
+  hi8:['Piedi un po’ più larghi delle spalle, kettlebell in una mano.','Lancialo all’indietro tra le gambe, con la schiena piatta e la spalla bassa.','Stendi le anche di scatto: il kettlebell sale fino all’altezza del petto, braccio teso.','Il busto non ruota. Finita la serie, cambia braccio.'],
+  pl1:['A pancia in giù, fronte vicino al pavimento, pollici rivolti verso l’alto.','Y: braccia tese in avanti a forma di Y, sollevale di pochi centimetri.','T: braccia aperte ai lati, sollevale stringendo le scapole.','W: gomiti piegati vicino al corpo, solleva e stringi. Collo lungo, scapole basse.'],
+  pl2:['A pancia in giù, braccia tese in avanti e gambe tese.','Guarda il pavimento, collo lungo.','Solleva insieme braccia, petto e gambe di pochi centimetri.','Fai una pausa di un secondo in alto e scendi lento.'],
+  pl3:['Ginocchio e mano dello stesso lato appoggiati su una panca, schiena piatta.','Nell’altra mano il manubrio, braccio teso verso il pavimento.','Tira il gomito verso il fianco, portando il manubrio all’altezza dell’anca.','Scendi controllato. Finita la serie, cambia lato.'],
+  pl4:['In piedi, un manubrio per mano, ginocchia piegate.','Inclina il busto a circa 45° con la schiena piatta, braccia tese.','Tira i manubri verso l’ombelico stringendo le scapole.','Scendi lento fino a braccia tese, senza alzare il busto.'],
+  pl5:['In plank alto con le mani sulle maniglie di due kettlebell, piedi larghi.','Corpo in linea, addome e glutei contratti.','Tira un kettlebell verso il fianco senza ruotare il bacino.','Riappoggialo e alterna le braccia.'],
+  pl6:['Passo sfalsato, una mano appoggiata sul ginocchio davanti, schiena piatta.','Kettlebell nell’altra mano, braccio teso.','Tira il kettlebell verso l’anca, gomito vicino al corpo, stringendo la scapola.','Scendi controllato. Finita la serie, cambia lato.'],
+  pl7:['Piedi molto larghi, punte in fuori, kettlebell a terra in mezzo.','Afferra la maniglia con due mani, schiena piatta.','Stendi le anche di scatto e tira il kettlebell fino al petto, gomiti alti e larghi.','I piedi restano fermi. Scendi controllato e ripeti.'],
+  pl8:['Seduto sul vogatore, piedi fissati, braccia tese, ginocchia piegate.','Spingi prima con le gambe.','Poi porta indietro il busto e infine tira la maniglia verso il basso del petto.','Al ritorno, ordine inverso: braccia, busto, gambe. Tieni un ritmo regolare.'],
+  co1:['Avambracci a terra, gomiti sotto le spalle.','Gambe tese indietro, appoggiato sulle punte dei piedi.','Corpo in linea dalla testa ai talloni: glutei e addome contratti.','Resta fermo e respira con calma. Se serve, appoggia le ginocchia.'],
+  co2:['Sdraiato sulla schiena, braccia tese verso il soffitto, ginocchia piegate a 90° sopra le anche.','Premi la zona lombare contro il pavimento.','Allunga lentamente un braccio dietro la testa e la gamba opposta in avanti, vicino a terra.','Torna al centro e alterna i lati.'],
+  co3:['Sdraiato sulla schiena, braccia tese dietro la testa.','Solleva spalle e gambe tese di pochi centimetri dal pavimento.','La zona lombare resta schiacciata a terra.','Tieni la posizione. Se è troppo difficile, piega un po’ le ginocchia.'],
+  co4:['Sdraiato su un fianco, avambraccio a terra con il gomito sotto la spalla.','Gambe tese una sopra l’altra.','Solleva il bacino finché il corpo è in linea dalla testa ai piedi.','Tieni l’anca alta per metà del tempo, poi cambia lato.'],
+  co5:['Seduto, ginocchia piegate, busto inclinato indietro con la schiena dritta.','Mani unite davanti al petto; se riesci, solleva i piedi da terra.','Ruota il busto da un lato portando le mani vicino all’anca.','Ruota dall’altro lato. Il movimento parte dal busto, non solo dalle braccia.'],
+  co6:['In piedi con un manubrio pesante per mano, braccia lungo i fianchi.','Spalle basse e indietro, addome contratto.','Cammina a passi corti e controllati, avanti e indietro.','Il busto resta dritto e fermo per tutto il tempo.'],
+  co7:['In piedi, kettlebell tenuto con due mani davanti al petto.','Addome e glutei contratti.','Fai girare il kettlebell attorno alla testa, vicino alla nuca.','Torna davanti al petto e cambia verso a ogni giro.'],
+  co8:['In piedi, kettlebell pesante in una mano lungo il fianco.','Spalle allo stesso livello, addome contratto.','Cammina a passi normali senza piegarti verso il peso.','A metà del tempo cambia mano.'],
+  ca1:['In piedi, piedi uniti, braccia lungo i fianchi; scendi in un mezzo squat.','Salta aprendo braccia e gambe a stella.','Richiudi braccia e gambe prima di atterrare.','Atterra morbido sugli avampiedi e riparti a ritmo costante.'],
+  ca2:['In plank alto, mani sotto le spalle, corpo in linea.','Porta un ginocchio verso il petto.','Riportalo indietro e porta avanti l’altro, alternando velocemente.','Le spalle restano sopra i polsi e il bacino basso.'],
+  ca3:['In piedi su una gamba, l’altra piegata dietro.','Salta lateralmente atterrando sull’altra gamba.','Atterra morbido e fermati un attimo in equilibrio.','Salta dall’altra parte e continua a ritmo sostenuto.'],
+  ca4:['Da in piedi, scendi in squat e appoggia le mani a terra.','Salta indietro con i piedi in plank e porta il petto a terra.','Spingi su, riporta i piedi vicino alle mani.','Salta in alto con le braccia sopra la testa e riparti.'],
+  ca5:['Due kettlebell in rack sulle spalle, piedi alla larghezza delle spalle.','Scendi in squat profondo con il busto dritto.','Risali con forza e, senza fermarti, spingi i kettlebell sopra la testa.','Riportali alle spalle e scendi direttamente nello squat successivo.'],
+  ca6:['In piedi, manubri davanti alle cosce, inclinati in avanti con la schiena piatta.','Stendi gambe e anche di scatto.','Tira i manubri vicino al corpo e girali sotto, fino a riceverli sulle spalle.','Riportali giù con controllo e ripeti.'],
+  ca7:['Kettlebell tra i piedi, afferralo con una mano con la schiena piatta.','Con una spinta d’anca portalo al rack, facendolo ruotare attorno al polso.','Piega leggermente le ginocchia e con una spinta delle gambe portalo sopra la testa.','Riportalo al rack e poi a terra. Finita la serie, cambia braccio.'],
+  ca8:['Seduto sul vogatore, piedi fissati, braccia tese.','Spingi fortissimo con le gambe, poi busto e braccia.','Torna avanti veloce ma controllato.','Tieni un ritmo alto, 28–32 colpi al minuto.'],
+  ca9:['Seduto sul vogatore, piedi fissati, braccia tese.','Spinta di gambe, poi busto, poi braccia.','Ritorno in ordine inverso, senza fretta.','Tieni un ritmo costante, 24–26 colpi al minuto, guardando lo split ai 500 m.'],
+  ez1:['In piedi, bilanciere EZ con presa dal basso, braccia tese davanti alle cosce.','Gomiti fermi ai fianchi.','Piega i gomiti e porta il bilanciere verso le spalle, senza slanci con la schiena.','Scendi lento in circa 2 secondi.'],
+  ez2:['In piedi, bilanciere EZ all’altezza delle spalle, presa poco più larga delle spalle.','Contrai glutei e addome, costole in basso.','Spingi il bilanciere sopra la testa, vicino al viso, fino a braccia tese.','Scendi controllato fino alle spalle.'],
+  ez3:['In piedi, bilanciere EZ con presa dall’alto, ginocchia piegate.','Inclina il busto a circa 45° con la schiena piatta, braccia tese.','Tira il bilanciere verso l’ombelico stringendo le scapole.','Scendi controllato fino a braccia tese.'],
+  ez4:['In piedi, bilanciere EZ davanti alle cosce, ginocchia appena piegate.','Porta il bacino indietro facendo scivolare il bilanciere lungo le gambe.','Scendi fino a metà tibia con la schiena dritta.','Risali spingendo il bacino in avanti e stringendo i glutei.'],
+  sh1:['In piedi, un manubrio per mano lungo i fianchi, gomiti appena piegati.','Solleva i manubri ai lati fino all’altezza delle spalle.','Non andare oltre e non alzare le spalle verso le orecchie.','Scendi lento.'],
+  sh2:['In piedi, manubri davanti alle cosce, braccia quasi tese.','Solleva i manubri davanti a te fino all’altezza degli occhi.','Il busto resta fermo, senza dondolare.','Scendi lento.'],
+  sh3:['In piedi, ginocchia piegate, busto inclinato quasi parallelo al pavimento.','Manubri sotto il petto, gomiti appena piegati.','Apri le braccia ai lati stringendo le scapole.','Scendi lento, collo lungo e schiena piatta.'],
+  sh4:['Seduto o in piedi, manubri davanti alle spalle con i palmi verso di te.','Spingi verso l’alto ruotando i polsi.','In alto i palmi guardano in avanti, braccia tese.','Scendi ruotando al contrario, fino alla posizione di partenza.'],
+  ar1:['In piedi, un manubrio per mano lungo i fianchi, palmi verso le cosce.','Gomiti fermi ai fianchi.','Piega i gomiti ruotando i polsi, fino a portare i palmi verso le spalle.','Scendi lento ruotando al contrario.'],
+  w1:['A quattro zampe, mani sotto le spalle, ginocchia sotto le anche.','Inspirando, inarca la schiena e guarda avanti.','Espirando, arrotonda la schiena e porta il mento al petto.','Muovi una vertebra alla volta, insieme al respiro.'],
+  w2:['In piedi, piegati in avanti e appoggia le mani a terra, gambe quasi tese.','Cammina con le mani in avanti fino al plank.','Cammina con i piedi verso le mani.','Torna in piedi e ripeti.'],
+  w3:['Piedi alla larghezza delle spalle, braccia tese in avanti.','Scendi in squat in 3 secondi, sentendo le anche che si aprono.','Fermati un attimo in basso.','Risali con calma e ripeti.'],
+  w4:['Fai un passo lungo in avanti in affondo e appoggia le mani a terra.','Porta il gomito interno verso il piede davanti.','Ruota il busto e apri il braccio verso il soffitto, seguendo la mano con lo sguardo.','Torna giù e cambia lato.'],
+  w5:['In piedi, braccia tese ai lati all’altezza delle spalle.','Disegna cerchi ampi e lenti in avanti.','Dopo metà del tempo cambia verso e gira all’indietro.','Spalle rilassate, lontane dalle orecchie.'],
+  w6:['In piedi, mani sui fianchi.','Solleva un ginocchio in avanti all’altezza dell’anca.','Aprilo verso l’esterno disegnando un cerchio largo e riappoggia il piede.','Il busto resta fermo. Alterna le gambe.'],
+  w7:['Sdraiato sulla schiena, ginocchia piegate, piedi a terra.','Solleva il bacino in 2 secondi spingendo con i talloni.','Stringi i glutei in alto.','Scendi in 2 secondi e ripeti.'],
+  w8:['Sdraiato sulla schiena, braccia aperte a T, gambe tese.','Solleva una gamba tesa e portala verso la mano opposta.','Le spalle restano appoggiate a terra.','Torna al centro e cambia gamba.'],
+  rw:['Seduto sul vogatore, piedi fissati.','Inizia usando solo le braccia per qualche colpo.','Poi aggiungi il busto e infine le gambe.','Ritmo tranquillo, 18–20 colpi al minuto.'],
+  c1:['In affondo con il ginocchio dietro a terra.','Spingi il bacino in avanti finché senti allungare la parte davanti dell’anca.','Busto dritto, respira lento.','A metà del tempo cambia gamba.'],
+  c2:['In piedi, piedi alla larghezza delle anche.','Piegati in avanti con le ginocchia morbide.','Lascia pendere testa e braccia verso il pavimento.','Rilassa le spalle e respira lento.'],
+  c3:['In ginocchio, siediti sui talloni.','Allunga le braccia in avanti a terra e appoggia la fronte.','Lascia andare la schiena.','Respira lento e profondo.'],
+  c4:['In piedi, tieni un asciugamano teso con le mani larghe.','Porta le braccia tese sopra e dietro la testa.','Apri il petto senza inarcare la schiena.','Resta qualche secondo e torna avanti.'],
+  c5:['Sdraiato sulla schiena, ginocchia piegate.','Appoggia una caviglia sul ginocchio opposto.','Porta la coscia verso il petto, tenendola dietro con le mani.','Respira nell’anca. A metà del tempo cambia lato.'],
+  c6:['Sdraiato sulla schiena.','Abbraccia le ginocchia e portale al petto.','Inspira in 4 secondi ed espira in 6.','Lascia rilassare la schiena.'],
+};
+
 /* scheda dell'esercizio: istruzioni e partenza/arrivo in loop */
 const findEx = id => exById(id) || WARM.find(w => w.id===id) || COOL.find(w => w.id===id) || (ROW_WARM.id===id ? ROW_WARM : null);
 let exdIdx = null;
@@ -752,7 +838,9 @@ function openEx(id, q, i){
     : pic(id, e.n, 0);
   $('exd-title').textContent = e.n;
   $('exd-meta').textContent = [e.eq ? EQ[e.eq] : '', q || e.r || '', e.lv ? LEVELS[e.lv] : ''].filter(Boolean).join(' · ');
-  $('exd-how').textContent = e.c || '';
+  const steps = HOW[id] || (e.c ? [e.c] : []);
+  $('exd-how').innerHTML = steps.map(t => `<li>${esc(t)}</li>`).join('');
+  $('exd-how').scrollTop = 0; $('exd-body').scrollTop = 0;
   const tip = TIP[id] || ''; $('exd-tip').textContent = tip; $('exd-tip').hidden = $('exd-tip-h').hidden = !tip;
   $('exd-swap').hidden = exdIdx===null;
   const d = $('exd'); d.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('show')));
