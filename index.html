@@ -674,6 +674,8 @@ const TIP = {
 // Foto nuove (studio): una coppia partenza/arrivo per scatto; alcuni esercizi riusano lo scatto di un altro
 const SHOT_IDS = ["ar1", "c1", "c2", "c3", "c4", "c5", "c6", "ca1", "ca2", "ca3", "ca4", "ca5", "ca6", "ca7", "co1", "co2", "co3", "co4", "co5", "co6", "co7", "co8", "co9", "ez1", "ez2", "ez3", "ez4", "hi1", "hi2", "hi3", "hi4", "hi5", "hi6", "hi7", "hi8", "lu1", "lu2", "lu3", "lu4", "lu5", "lu6", "pl1", "pl2", "pl3", "pl4", "pl5", "pl6", "pl7", "pu1", "pu2", "pu3", "pu4", "pu5", "pu6", "pu7", "pu8", "row", "sh1", "sh2", "sh3", "sh4", "sq1", "sq2", "sq3", "sq4", "sq5", "sq6", "sq7", "w1", "w2", "w4", "w5", "w6", "w8"];
 const STUDIO = {}; SHOT_IDS.forEach(id => { STUDIO[id] = {n:id, f:2}; });
+/* esercizi statici: una sola foto, quella che descrive meglio la posizione */
+Object.assign(STUDIO, {co1:{n:'co1',f:1,one:1}, co4:{n:'co4',f:1,one:1}});
 Object.assign(STUDIO, {w3:{n:'sq1',f:2}, w7:{n:'hi1',f:2}, pl8:{n:'row',f:2}, ca8:{n:'row',f:2}, ca9:{n:'row',f:2}, rw:{n:'row',f:2}});
 const portrait = () => { try{ return matchMedia('(max-aspect-ratio: 1/1)').matches }catch(e){ return false } };
 /* versione di ogni foto: cambia quando la foto cambia, così non resta quella vecchia in memoria */
@@ -682,7 +684,7 @@ const CUTAR = {"ar1":0.326,"c1":0.737,"c2":0.778,"c3":3.276,"c4":0.36,"c5":2.117
 /* posizione della foto nella proposta decisa prima di caricarla, così non scatta */
 const heroCls = e => { const ar = CUTAR[STUDIO[e.id].n] || 1; return 'cut' + (ar < 1 ? ' tall' : '') + (cfg.zone==='upper' && ar < 1 ? ' crop' : ''); };
 const sv = f => IMGV[f] ? `studio/${f}?v=${IMGV[f]}` : `studio/${f}`;
-const src = (id,k,v) => STUDIO[id] ? sv(`${STUDIO[id].n}_${v||'c'}${STUDIO[id].f>1?(k||0):0}.jpg`) : (IMG[id] ? `img/${IMG[id]}_${k||0}.jpg` : null);
+const src = (id,k,v) => STUDIO[id] ? sv(`${STUDIO[id].n}_${v||'c'}${STUDIO[id].f>1?(k||0):(STUDIO[id].one||0)}.jpg`) : (IMG[id] ? `img/${IMG[id]}_${k||0}.jpg` : null);
 function pic(id, name, k, cls){
   const s = src(id,k);
   return s ? `<img src="${s}" alt="" loading="lazy" decoding="async"${cls?` class="${cls}"`:''}>` : `<div class="noimg${cls?' '+cls:''}">${esc(name||'')}</div>`;
