@@ -373,10 +373,12 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 .body2 figcaption{font-size:12px;color:var(--muted);font-weight:600;margin-top:4px}
 .body2 .sil{fill:var(--sil)}
 .body2 .mb{fill:var(--mbase)}
-.body2 .m{fill:var(--mus);transition:fill-opacity .4s}
-:root{--sil:#E3EBEE;--mbase:#CBDAE1;--mus:#3F86AE}
-:root[data-theme="dark"]{--sil:#28333A;--mbase:#3A4A53;--mus:#7EC0E2}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--sil:#28333A;--mbase:#3A4A53;--mus:#7EC0E2}}
+.body2 .m{fill:transparent;transition:fill .4s}
+.body2 .m.l1,.mleg i.l1{fill:var(--l1);background:var(--l1)} .body2 .m.l2,.mleg i.l2{fill:var(--l2);background:var(--l2)}
+.body2 .m.l3,.mleg i.l3{fill:var(--l3);background:var(--l3)} .body2 .m.l4,.mleg i.l4{fill:var(--l4);background:var(--l4)}
+:root{--sil:#E3EBEE;--mbase:#CBDAE1;--mus:#3F86AE;--l1:#A9D3EA;--l2:#64AED6;--l3:#2C7DB4;--l4:#13456F}
+:root[data-theme="dark"]{--sil:#28333A;--mbase:#3A4A53;--mus:#7EC0E2;--l1:#2F5F7C;--l2:#3F8DBA;--l3:#7BC3EA;--l4:#D2EEFC}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--sil:#28333A;--mbase:#3A4A53;--mus:#7EC0E2;--l1:#2F5F7C;--l2:#3F8DBA;--l3:#7BC3EA;--l4:#D2EEFC}}
 .mleg{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:14px 0 0;padding:0;list-style:none}
 .mleg li{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:8px;font-size:14px}
 .mleg i{width:18px;height:18px;border-radius:5px;background:var(--mus)}
@@ -1249,12 +1251,14 @@ function renderStats(){
   list.forEach(x => { if(!x.x) return; withX++; Object.entries(x.x).forEach(([id,sec]) => { const w = musOf(id); if(w) Object.entries(w).forEach(([k,v]) => tot[k] = (tot[k]||0) + v*sec); }); });
   const sum = Object.values(tot).reduce((a,b)=>a+b,0), max = Math.max(0,...Object.values(tot));
   $('pg-body').innerHTML = bodySvg(BODY.f, 'Davanti') + bodySvg(BODY.b, 'Dietro');
-  $('pg-body').querySelectorAll('.m').forEach(el => { const v = tot[el.dataset.m]||0; el.setAttribute('fill-opacity', v ? (.22 + .78*v/max).toFixed(2) : '0'); });
+  // 4 tonalità: dal muscolo meno lavorato (chiaro) al più lavorato (scuro), sui soli muscoli usati
+  const vals = Object.values(tot).filter(v=>v>0), lo = Math.min(...vals), lvl = v => !v ? 0 : max===lo ? 4 : 1 + Math.min(3, Math.floor(4*(v-lo)/(max-lo)));
+  $('pg-body').querySelectorAll('.m').forEach(el => { el.setAttribute('class', 'm' + (lvl(tot[el.dataset.m]||0) ? ' l'+lvl(tot[el.dataset.m]) : '')); });
   const per = PER.find(p=>p[0]===pgDays)[1];
   $('pg-sub').textContent = sum ? `Quota del tempo di lavoro negli ultimi ${per}.` : `Negli ultimi ${per} non ci sono ancora allenamenti fatti con l’app.`;
   const rank = Object.entries(tot).sort((a,b)=>b[1]-a[1]), top = rank.slice(0,5), rest = rank.slice(5).reduce((a,x)=>a+x[1],0);
   const pc = v => Math.round(100*v/sum) + '%';
-  $('pg-leg').innerHTML = sum ? top.map(([k,v]) => `<li><i style="opacity:${(.22+.78*v/max).toFixed(2)}"></i><span>${MUSN[k]}</span><b class="num">${pc(v)}</b></li>`).join('')
+  $('pg-leg').innerHTML = sum ? top.map(([k,v]) => `<li><i class="l${lvl(v)}"></i><span>${MUSN[k]}</span><b class="num">${pc(v)}</b></li>`).join('')
     + (rest ? `<li><i style="background:var(--mbase)"></i><span>Altri muscoli</span><b class="num">${pc(rest)}</b></li>` : '') : '';
   const miss = list.length - withX;
   $('pg-note').hidden = !miss;
