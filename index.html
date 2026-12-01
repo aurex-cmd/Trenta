@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0B1012" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#171D21" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Trenta">
@@ -25,11 +25,11 @@
   --f-body:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0B1012; --soft:#141B1E; --line:#222C30; --ink:#EDF2F3; --muted:#8D999D;
+  --bg:#171D21; --soft:#212A2F; --line:#2E393F; --ink:#EDF2F3; --muted:#8D999D;
   --teal:#72B7DA; --teal-soft:#1C4351; --grad:linear-gradient(140deg,#A6D7EE 0%,#7FBADD 48%,#5592C2 100%); --teal-ink:#0C2630; --teal-deep:#62B2C8; --teal-dark:#0C2630;
   --rust:#C55A4E; --rust-ink:#FFFFFF; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0B1012; --soft:#141B1E; --line:#222C30; --ink:#EDF2F3; --muted:#8D999D;
+  --bg:#171D21; --soft:#212A2F; --line:#2E393F; --ink:#EDF2F3; --muted:#8D999D;
   --teal:#72B7DA; --teal-soft:#1C4351; --grad:linear-gradient(140deg,#A6D7EE 0%,#7FBADD 48%,#5592C2 100%); --teal-ink:#0C2630; --teal-deep:#62B2C8; --teal-dark:#0C2630;
   --rust:#C55A4E; --rust-ink:#FFFFFF; color-scheme:dark}
 
@@ -1070,7 +1070,7 @@ function applyTheme(){
   if(theme==='auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', theme);
   const dark = theme==='dark' || (theme==='auto' && darkMQ && darkMQ.matches);
   root.classList.toggle('is-dark', dark);
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', dark ? '#0B1012' : '#FFFFFF'));
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', dark ? '#171D21' : '#FFFFFF'));
 }
 function setTheme(t){ theme = t; store.set('theme', t); applyTheme(); }
 applyTheme();
