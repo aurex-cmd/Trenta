@@ -371,11 +371,12 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 .body2 figure{margin:0;text-align:center}
 .body2 svg{width:100%;max-width:170px;height:auto;display:block;margin:0 auto}
 .body2 figcaption{font-size:12px;color:var(--muted);font-weight:600;margin-top:4px}
-.body2 .sil{fill:var(--sil);stroke:var(--sil)}
+.body2 .sil{fill:var(--sil);stroke:var(--sil);stroke-width:1}
+.body2 .mb{fill:var(--mbase)}
 .body2 .m{fill:var(--mus);transition:fill-opacity .4s}
-:root{--sil:#DCE6EA;--mus:#3F86AE}
-:root[data-theme="dark"]{--sil:#2C373D;--mus:#7EC0E2}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--sil:#2C373D;--mus:#7EC0E2}}
+:root{--sil:#E3EBEE;--mbase:#CBDAE1;--mus:#3F86AE}
+:root[data-theme="dark"]{--sil:#28333A;--mbase:#3A4A53;--mus:#7EC0E2}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--sil:#28333A;--mbase:#3A4A53;--mus:#7EC0E2}}
 .mleg{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:14px 0 0;padding:0;list-style:none}
 .mleg li{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:8px;font-size:14px}
 .mleg i{width:18px;height:18px;border-radius:5px;background:var(--mus)}
@@ -1234,23 +1235,35 @@ const MUSX = {
 const musOf = id => MUSX[id] || (EX.find(e=>e.id===id) ? MUSP[EX.find(e=>e.id===id).p] : null);
 const PER = [[7,'7 giorni'],[30,'30 giorni'],[90,'3 mesi']];
 let pgDays = 30;
-const L = 'class="sil"', M = k => `class="m" data-m="${k}"`;
-// metà sinistra della figura (x 0–60), specchiata per la destra
-const halfFront = `<path ${L} stroke-width="13" stroke-linecap="round" d="M33 53L27 104"/><path ${L} stroke-width="10" stroke-linecap="round" d="M27 104L22 147"/><circle ${L} cx="21" cy="155" r="6"/>
-  <path ${L} stroke-width="19" stroke-linecap="round" d="M50 142L48 199"/><path ${L} stroke-width="13" stroke-linecap="round" d="M48 199L48 243"/><ellipse ${L} cx="46" cy="251" rx="8" ry="4"/>
-  <ellipse ${M('spalle')} cx="34" cy="54" rx="8" ry="7"/><ellipse ${M('petto')} cx="50" cy="66" rx="9.5" ry="8"/>
-  <ellipse ${M('braccia')} cx="29.5" cy="80" rx="5" ry="12" transform="rotate(8 29.5 80)"/><ellipse ${M('braccia')} cx="24.5" cy="125" rx="3.8" ry="13" transform="rotate(6 24.5 125)"/>
-  <ellipse ${M('addome')} cx="45" cy="99" rx="3.6" ry="13"/><ellipse ${M('quad')} cx="49" cy="170" rx="8" ry="24"/>`;
-const halfBack = `<path ${L} stroke-width="13" stroke-linecap="round" d="M33 53L27 104"/><path ${L} stroke-width="10" stroke-linecap="round" d="M27 104L22 147"/><circle ${L} cx="21" cy="155" r="6"/>
-  <path ${L} stroke-width="19" stroke-linecap="round" d="M50 142L48 199"/><path ${L} stroke-width="13" stroke-linecap="round" d="M48 199L48 243"/><ellipse ${L} cx="46" cy="251" rx="8" ry="4"/>
-  <ellipse ${M('spalle')} cx="34" cy="54" rx="8" ry="7"/><ellipse ${M('braccia')} cx="29.5" cy="81" rx="5.2" ry="13" transform="rotate(8 29.5 81)"/>
-  <ellipse ${M('schiena')} cx="47" cy="86" rx="8.5" ry="19" transform="rotate(-8 47 86)"/>
-  <ellipse ${M('glut')} cx="50.5" cy="140" rx="9.5" ry="10.5"/><ellipse ${M('fem')} cx="49" cy="176" rx="7.5" ry="20"/><ellipse ${M('polp')} cx="48" cy="215" rx="6" ry="13"/>`;
-const torso = `<ellipse ${L} cx="60" cy="22" rx="12.5" ry="15"/><rect ${L} x="54" y="34" width="12" height="12"/>
-  <path ${L} stroke-width="6" stroke-linejoin="round" d="M35 49Q60 42 85 49L79 118Q82 128 81 140L39 140Q38 128 41 118Z"/>`;
-const bodySvg = (half, mid, lab) => `<figure><svg viewBox="0 0 120 260" aria-hidden="true">${torso}<g>${half}</g><g transform="translate(120 0) scale(-1 1)">${half}</g>${mid}</svg><figcaption>${lab}</figcaption></figure>`;
-const midFront = `<rect ${M('addome')} x="53" y="80" width="14" height="40" rx="6"/>`;
-const midBack = `<path ${M('schiena')} d="M48 50Q60 46 72 50L64 76L56 76Z"/><rect ${M('schiena')} x="54" y="104" width="12" height="18" rx="5"/>`;
+// figura: metà sinistra (x 0–100) specchiata a destra; ogni muscolo ha un fondo neutro e uno strato colorato
+const SIL = 'M100 8C88 8 82 18 82 30C82 42 86 50 90 54L90 62C82 68 70 73 60 77C50 81 46 94 46 108C46 126 44 146 42 162C38 180 36 198 34 214C30 224 27 236 31 244C35 247 40 241 42 233C44 225 46 219 48 214C52 197 56 181 58 166C60 150 62 134 64 121C66 140 69 160 70 176C70 188 66 200 64 212C62 240 64 270 70 296C72 306 70 318 70 330C72 348 76 362 78 376C74 384 72 390 76 394L96 394C96 386 94 378 94 370C96 352 96 334 94 316C94 306 96 298 96 290C98 268 98 246 100 228Z';
+const MF = [
+  ['spalle','M60 80C50 84 47 98 49 114C56 108 64 100 72 92C70 85 66 80 60 80Z'],
+  ['petto','M75 89C84 84 94 85 98 88L98 117C88 121 77 118 71 110C70 102 72 95 75 89Z'],
+  ['braccia','M51 118C47 131 47 148 53 158C59 150 62 133 61 115Z'],
+  ['braccia','M48 168C42 180 39 199 40 211C47 200 53 186 55 168Z'],
+  ['addome','M89 124h9.5v15h-9.5z'],['addome','M89 142h9.5v15h-9.5z'],['addome','M89 160h9.5v15h-9.5z'],['addome','M89 178h9.5C98.5 192 96 202 92 206C90 196 89 188 89 178Z'],
+  ['addome','M73 124C71 140 72 160 78 180C83 168 85 142 85 124Z'],
+  ['quad','M69 216C63 238 65 270 76 292C82 280 86 262 86 240C84 228 78 219 69 216Z'],
+  ['quad','M89 232C92 252 93 272 91 294C85 290 81 280 83 260C84 250 86 240 89 232Z'],
+  ['polp','M75 310C71 330 73 350 80 366C85 352 85 330 83 310Z'],
+  ['polp','M87 312C92 326 92 344 89 360C86 346 85 328 87 312Z'],
+];
+const MB = [
+  ['schiena','M100 54L92 60C84 68 74 74 64 80C74 86 86 92 92 104C96 114 98 122 100 130Z'],
+  ['spalle','M60 80C50 84 47 98 49 114C56 108 62 100 66 90C66 85 64 81 60 80Z'],
+  ['braccia','M51 116C47 131 47 148 53 160C59 150 62 133 61 113Z'],
+  ['braccia','M48 168C42 180 39 199 40 211C47 200 53 186 55 168Z'],
+  ['schiena','M70 104C66 124 70 150 82 172C90 162 96 146 98 136C94 120 86 108 70 104Z'],
+  ['schiena','M89 177C93 184 97 190 100 194L100 170C96 171 92 173 89 177Z'],
+  ['glut','M68 204C63 218 67 236 83 240C94 240 99 230 99 214C97 204 86 198 68 204Z'],
+  ['fem','M70 246C66 266 70 288 78 298C84 282 86 262 84 246Z'],
+  ['fem','M88 248C92 266 92 284 89 298C85 284 84 264 86 248Z'],
+  ['polp','M74 308C68 322 70 340 78 352C84 340 86 322 84 308Z'],
+  ['polp','M88 308C94 320 94 338 89 352C85 338 84 322 86 308Z'],
+];
+const half = list => `<path class="sil" d="${SIL}"/>` + list.map(([k,d]) => `<path class="mb" d="${d}"/><path class="m" data-m="${k}" d="${d}"/>`).join('');
+const bodySvg = (list, lab) => `<figure><svg viewBox="20 0 160 400" aria-hidden="true"><g>${half(list)}</g><g transform="translate(200 0) scale(-1 1)">${half(list)}</g></svg><figcaption>${lab}</figcaption></figure>`;
 function renderStats(){
   segButtons($('pg-per'), PER, pgDays, v => { pgDays = +v; renderStats(); });
   const from = new Date(); from.setHours(0,0,0,0); from.setDate(from.getDate()-pgDays+1);
@@ -1262,14 +1275,14 @@ function renderStats(){
   const tot = {}; let withX = 0;
   list.forEach(x => { if(!x.x) return; withX++; Object.entries(x.x).forEach(([id,sec]) => { const w = musOf(id); if(w) Object.entries(w).forEach(([k,v]) => tot[k] = (tot[k]||0) + v*sec); }); });
   const sum = Object.values(tot).reduce((a,b)=>a+b,0), max = Math.max(0,...Object.values(tot));
-  $('pg-body').innerHTML = bodySvg(halfFront, midFront, 'Davanti') + bodySvg(halfBack, midBack, 'Dietro');
+  $('pg-body').innerHTML = bodySvg(MF, 'Davanti') + bodySvg(MB, 'Dietro');
   $('pg-body').querySelectorAll('.m').forEach(el => { const v = tot[el.dataset.m]||0; el.setAttribute('fill-opacity', v ? (.22 + .78*v/max).toFixed(2) : '0'); });
   const per = PER.find(p=>p[0]===pgDays)[1];
   $('pg-sub').textContent = sum ? `Quota del tempo di lavoro negli ultimi ${per}.` : `Negli ultimi ${per} non ci sono ancora allenamenti fatti con l’app.`;
   const rank = Object.entries(tot).sort((a,b)=>b[1]-a[1]), top = rank.slice(0,5), rest = rank.slice(5).reduce((a,x)=>a+x[1],0);
   const pc = v => Math.round(100*v/sum) + '%';
   $('pg-leg').innerHTML = sum ? top.map(([k,v]) => `<li><i style="opacity:${(.22+.78*v/max).toFixed(2)}"></i><span>${MUSN[k]}</span><b class="num">${pc(v)}</b></li>`).join('')
-    + (rest ? `<li><i style="background:var(--sil)"></i><span>Altri muscoli</span><b class="num">${pc(rest)}</b></li>` : '') : '';
+    + (rest ? `<li><i style="background:var(--mbase)"></i><span>Altri muscoli</span><b class="num">${pc(rest)}</b></li>` : '') : '';
   const miss = list.length - withX;
   $('pg-note').hidden = !miss;
   $('pg-note').textContent = miss ? `${miss} ${miss===1?'allenamento non è':'allenamenti non sono'} nel conteggio dei muscoli perché ${miss===1?'è stato segnato':'sono stati segnati'} a mano o ${miss===1?'fatto':'fatti'} prima di questa versione: l’app non sa quali esercizi c’erano.` : '';
