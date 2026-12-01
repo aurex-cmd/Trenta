@@ -431,11 +431,6 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
       <p class="lab">Satelliti</p>
       <div class="seg" id="sats" role="group" aria-label="Numero di satelliti"></div>
       <p class="note">Esercizi in più accanto ai fissi, scelti tra quelli adatti alla zona. Tocca la foto per le istruzioni, il nome per sceglierne un altro, oppure ⇄ per cambiarlo al volo.</p>
-      <p class="lab">Riscaldamento</p>
-      <div class="chips" id="wsel"></div>
-      <p class="lab">Defaticamento</p>
-      <div class="chips" id="csel"></div>
-      <p class="note">Tocca per togliere o rimettere un esercizio. Il tempo resta lo stesso: viene diviso tra quelli che tieni.</p>
       <p class="lab">Durata</p>
       <div class="seg" id="dur" role="group" aria-label="Durata in minuti"></div>
       <p class="lab">Attrezzatura</p>
@@ -705,7 +700,7 @@ const store = {
   set(k,v){try{localStorage.setItem('trenta.'+k,JSON.stringify(v))}catch(e){}}
 };
 const todayIdx = (new Date().getDay()+6)%7;
-const cfg = Object.assign({dur:30,eq:{db:true,kb:true,ez:true,row:true},level:2,days:3,zone:'total',sats:2,usefix:true,fix:{},wOff:[],cOff:[]}, store.get('cfg',{}));
+const cfg = Object.assign({dur:30,eq:{db:true,kb:true,ez:true,row:true},level:2,days:3,zone:'total',sats:2,usefix:true,fix:{}}, store.get('cfg',{}));
 if(cfg.eq.ez === undefined) cfg.eq.ez = true;
 if(!ZONES[cfg.zone]) cfg.zone = 'total';
 /* allenamenti fatti: salvati sul tuo account (db) e, come copia, in questo browser */
@@ -1015,23 +1010,15 @@ function pickFixed(key, used){
   if(!opts.length) return null;
   return opts.find(e => e.id===cfg.fix[key]) || opts[0];
 }
-function buildWC(){
-  const warmSec = cfg.dur<=10 ? 120 : cfg.dur<=20 ? 180 : 240;
-  const warm = []; let wleft = warmSec;
-  if(cfg.eq.row){ const rs = warmSec/2; warm.push({...ROW_WARM, dur:rs}); wleft -= rs; }
-  // il tempo si divide tra gli esercizi che hai tenuto (30″ ciascuno se sono abbastanza, altrimenti di più)
-  const spread = (list, sec) => { const n = Math.min(list.length, Math.max(1, Math.round(sec/30))), d = Math.round(sec/n/5)*5;
-    return list.slice(0, n).map((m,i) => ({...m, r:'', dur: i<n-1 ? d : sec - d*(n-1)})); };
-  const wOn = WARM.filter(w => !cfg.wOff.includes(w.id)), cOn = COOL.filter(c => !cfg.cOff.includes(c.id));
-  spread(shuffle(wOn.length ? wOn : WARM), wleft).forEach(m => warm.push(m));
-  const coolSec = cfg.dur<=15 ? 120 : 180;
-  const cool = spread(cOn.length ? cOn : COOL, coolSec);
-  return {warm, cool, warmSec, coolSec};
-}
 function generate(){
   const D = cfg.dur*60, Z = ZONES[cfg.zone];
   let [work, rest, rr] = TIMES[cfg.focus][cfg.level];
-  const {warm, cool, warmSec, coolSec} = buildWC();
+  const warmSec = cfg.dur<=10 ? 120 : cfg.dur<=20 ? 180 : 240;
+  const warm = []; let wleft = warmSec;
+  if(cfg.eq.row){ const rs = warmSec/2; warm.push({...ROW_WARM, dur:rs}); wleft -= rs; }
+  shuffle(WARM).slice(0, Math.round(wleft/30)).forEach(m => warm.push({...m, r:'', dur:30}));
+  const coolSec = cfg.dur<=15 ? 120 : 180;
+  const cool = COOL.slice(0, coolSec/30).map(m => ({...m, r:'', dur:30}));
   const used = new Set(), fixed = [], sats = [];
   if(cfg.usefix) Z.fixed.forEach(key => { const e = pickFixed(key, used); if(e){ used.add(e.id); fixed.push({...e, fix:key}); } });
   let rowTaken = fixed.some(e => e.eq==='row');
@@ -1139,7 +1126,7 @@ function setTheme(t){ theme = t; store.set('theme', t); applyTheme(); }
 applyTheme();
 try{ darkMQ && darkMQ.addEventListener('change', applyTheme); }catch(e){}
 $('theme-btn').onclick = () => { setTheme(document.documentElement.classList.contains('is-dark') ? 'light' : 'dark'); renderControls(); };
-function save(){ store.set('cfg', {dur:cfg.dur, eq:cfg.eq, level:cfg.level, days:cfg.days, zone:cfg.zone, sats:cfg.sats, usefix:cfg.usefix, fix:cfg.fix, wOff:cfg.wOff, cOff:cfg.cOff}); }
+function save(){ store.set('cfg', {dur:cfg.dur, eq:cfg.eq, level:cfg.level, days:cfg.days, zone:cfg.zone, sats:cfg.sats, usefix:cfg.usefix, fix:cfg.fix}); }
 function renderControls(){
   segButtons($('dur'), [10,15,20,25,30].map(m=>[m, m+'′']), cfg.dur, v=>{cfg.dur=+v; save(); renderControls(); generate();});
   segButtons($('zone'), Object.entries(ZONES).map(([k,z])=>[k,z.label]), cfg.zone, v=>{cfg.zone=v; save(); renderControls(); generate();});
@@ -1153,12 +1140,6 @@ function renderControls(){
   $('focus-hint').textContent = FOCUS[cfg.focus].hint;
   $('eq').innerHTML = `<span class="chip fixed">Corpo libero · sempre</span>` +
     ['db','kb','ez','row'].map(k=>`<button type="button" class="chip" id="eq-${k}" data-k="${k}" aria-pressed="${!!cfg.eq[k]}">${EQ[k]}</button>`).join('');
-  const sel = (el, list, off) => { el.innerHTML = list.map(w => `<button type="button" class="chip" data-k="${w.id}" aria-pressed="${!cfg[off].includes(w.id)}">${esc(w.n)}</button>`).join('');
-    el.onclick = ev => { const b = ev.target.closest('button'); if(!b) return; const k = b.dataset.k, o = cfg[off];
-      if(o.includes(k)) cfg[off] = o.filter(x => x!==k);
-      else { if(list.length - o.length <= 1){ toast('Tienine almeno uno'); return; } cfg[off] = [...o, k]; }
-      save(); renderControls(); if(session){ const {warm, cool} = buildWC(); Object.assign(session, {warm, cool}); renderSession(); } }; };
-  sel($('wsel'), WARM, 'wOff'); sel($('csel'), COOL, 'cOff');
   $('eq').onclick = ev => { const b = ev.target.closest('button'); if(!b) return; cfg.eq[b.dataset.k] = !cfg.eq[b.dataset.k]; save(); renderControls(); generate(); };
 }
 const dayKey = d => { const x = new Date(d); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); };
@@ -1345,7 +1326,7 @@ function renderSession(){
       s.warm.map(w=>li(w.id, w.n, w.c, fmt(w.dur))).join('')) +
     row('main','Circuito', `${m.rounds} ${m.rounds>1?'giri':'giro'} · ${fmt(mainSec)} · ${m.rr}″ tra i giri`, heroEx.id, heroEx.n,
       m.ex.map(e=>li(e.id, e.n, (e.fix?'Fisso · ':'')+EQ[e.eq], esc(e.r))).join('')) +
-    row('cool','Defaticamento', `${s.cool.length} allungamenti · ${fmt(sum(s.cool))}`, s.cool[Math.min(2,s.cool.length-1)].id, s.cool[Math.min(2,s.cool.length-1)].n,
+    row('cool','Defaticamento', `${s.cool.length} allungamenti · ${fmt(sum(s.cool))}`, s.cool[2].id, s.cool[2].n,
       s.cool.map(w=>li(w.id, w.n, w.c, fmt(w.dur))).join(''));
   bindEx($('sum'));
   $('start-t').textContent = fmt(tot);
