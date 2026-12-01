@@ -1186,7 +1186,7 @@ function renderSession(){
   $('rail-aside').textContent = `${m.ex.length} esercizi × ${m.rounds}`;
   $('rail').innerHTML = m.ex.map((e,i)=>`
     <div class="xcard">
-      <div class="ph${STUDIO[e.id]&&STUDIO[e.id].f>1?' play':''}" style="--d:${(i*0.45).toFixed(2)}s" data-ex="${e.id}" data-q="${esc(e.r)}" data-i="${i}" role="button" tabindex="0" aria-label="Istruzioni per ${esc(e.n)}">${cardPic(e.id, e.n, 0)}<span class="idx">${i+1}</span>${e.fix?'<span class="fixb">Fisso</span>':''}
+      <div class="ph" data-ex="${e.id}" data-q="${esc(e.r)}" data-i="${i}" role="button" tabindex="0" aria-label="Istruzioni per ${esc(e.n)}">${pic(e.id, e.n, 0)}<span class="idx">${i+1}</span>${e.fix?'<span class="fixb">Fisso</span>':''}
         <button type="button" class="swap" id="swap-${i}" data-i="${i}" aria-label="Cambia ${esc(e.n)} con un altro a caso" title="Cambia a caso (tieni premuto per l’elenco)">${SWAP_SVG}</button></div>
       <div class="nm" data-pick="${i}" role="button" tabindex="0" aria-label="Scegli dall’elenco un esercizio al posto di ${esc(e.n)}"><div class="name">${esc(e.n)}</div><div class="sub">${EQ[e.eq]} · ${esc(e.r)}</div></div>
     </div>`).join('');
