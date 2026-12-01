@@ -1,6 +1,6 @@
 /* Trenta: si apre subito con la copia salvata e controlla gli aggiornamenti in sottofondo.
    Le foto restano salvate sul telefono e si riscaricano solo quando cambiano (il ?v= nell'indirizzo cambia). */
-const SHELL = 'trenta-shell-v17';
+const SHELL = 'trenta-shell-v18';
 const MEDIA = 'trenta-media';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
