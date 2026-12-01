@@ -212,12 +212,16 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 .sheet{position:fixed;inset:0;z-index:35;background:rgba(6,20,26,.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet-in{background:var(--bg);width:100%;max-width:560px;max-height:82vh;overflow:auto;border-radius:24px 24px 0 0;display:flex;flex-direction:column;gap:10px;
   padding:18px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.exd{position:fixed;inset:0;z-index:36;background:rgba(6,20,26,.5);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .22s ease}
-.exd.show{opacity:1}
+.exd{position:fixed;inset:0;z-index:36;display:flex;align-items:flex-end;justify-content:center}
+.exd-bg{position:absolute;inset:0;background:rgba(6,20,26,.45);opacity:0;transition:opacity .35s cubic-bezier(.22,1,.36,1)}
+/* come in Osteoclick: si apre con calma (400ms) e si chiude più svelta (350ms) */
+.exd.show .exd-bg{opacity:1;transition-duration:.4s}
 .exd[hidden]{display:none!important}
-.exd-in{position:relative;background:var(--bg);width:100%;max-width:520px;height:min(90vh,860px);display:flex;flex-direction:column;overflow:hidden;border-radius:26px 26px 0 0;transform:translateY(24px);transition:transform .28s cubic-bezier(.2,.9,.3,1)}
-.exd.show .exd-in{transform:none}
-@media (min-width:640px){.exd{align-items:center}.exd-in{border-radius:26px}}
+.exd-in{position:relative;background:var(--bg);width:100%;max-width:520px;height:min(90vh,860px);display:flex;flex-direction:column;overflow:hidden;border-radius:26px 26px 0 0;transform:translateY(100%);transition:transform .35s cubic-bezier(.22,1,.36,1);box-shadow:0 -6px 24px rgba(0,0,0,.14)}
+.exd.show .exd-in{transform:none;transition-duration:.4s}
+.exd-in::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:rgba(255,255,255,.85);z-index:3}
+.exd-media{touch-action:none}
+@media (min-width:640px){.exd{align-items:center}.exd-in{border-radius:26px}.exd:not(.show) .exd-in{transform:translateY(calc(50vh + 50%))}}
 .exd-media{position:relative;flex:none;aspect-ratio:1/1;max-height:46vh;width:100%;background:var(--grad);overflow:hidden}
 .exd-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .exd-media img.f1{opacity:0}
@@ -434,7 +438,8 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 <div class="toast" id="toast" hidden></div>
 
 <div class="exd" id="exd" hidden role="dialog" aria-modal="true" aria-labelledby="exd-title">
-  <div class="exd-in">
+  <div class="exd-bg" id="exd-bg"></div>
+  <div class="exd-in" id="exd-in">
     <div class="exd-media" id="exd-media"></div>
     <button type="button" class="exd-x" id="exd-x" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="exd-body" id="exd-body">
@@ -843,16 +848,53 @@ function openEx(id, q, i){
   $('exd-how').scrollTop = 0; $('exd-body').scrollTop = 0;
   const tip = TIP[id] || ''; $('exd-tip').textContent = tip; $('exd-tip').hidden = $('exd-tip-h').hidden = !tip;
   $('exd-swap').hidden = exdIdx===null;
-  const d = $('exd'); d.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('show')));
+  const d = $('exd'); $('exd-in').style.transform = ''; d.hidden = false; d.offsetHeight; d.classList.add('show');
   document.documentElement.style.overflow = 'hidden';
   $('exd-x').focus({preventScroll:true});
 }
 function closeEx(){
   const d = $('exd'); if(d.hidden) return; d.classList.remove('show');
+  $('exd-in').style.transform = '';
   document.documentElement.style.overflow = '';
-  setTimeout(() => { d.hidden = true; $('exd-media').innerHTML = ''; }, 230);
+  setTimeout(() => { if(!d.classList.contains('show')){ d.hidden = true; $('exd-media').innerHTML = ''; } }, 350);
 }
-$('exd').addEventListener('click', ev => { if(ev.target.id==='exd' || ev.target.closest('#exd-x')) closeEx(); });
+$('exd').addEventListener('click', ev => { if(ev.target.id==='exd-bg' || ev.target.closest('#exd-x')) closeEx(); });
+/* trascinando in giù si chiude: dall'immagine sempre, dal testo se è già in cima (come in Osteoclick) */
+(function(){
+  let y0 = null, x0 = 0, dy = 0, t0 = 0, mode = null, noClick = 0;
+  const panel = $('exd-in'), body = $('exd-body');
+  panel.addEventListener('touchstart', e => {
+    if(e.touches.length > 1){ y0 = null; return; }
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; t0 = Date.now();
+    mode = e.target.closest('#exd-media') ? 'drag' : null;
+  }, {passive:true});
+  panel.addEventListener('touchmove', e => {
+    if(y0 === null) return;
+    const y = e.touches[0].clientY, d = y - y0;
+    if(!mode){
+      if(Math.abs(d) < 8 && Math.abs(e.touches[0].clientX - x0) < 8) return;
+      mode = d > 0 && body.scrollTop <= 0 && Math.abs(d) > Math.abs(e.touches[0].clientX - x0) ? 'drag' : 'scroll';
+      if(mode === 'drag'){ y0 = y; t0 = Date.now(); }
+    }
+    if(mode !== 'drag') return;
+    e.preventDefault();
+    panel.style.transition = 'none';
+    dy = Math.max(0, y - y0);
+    panel.style.transform = `translateY(${dy}px)`;
+  }, {passive:false});
+  const end = () => {
+    if(y0 === null) return;
+    y0 = null;
+    if(mode !== 'drag') return;
+    if(dy > 0) noClick = Date.now();
+    panel.style.transition = '';
+    const fast = dy > 30 && dy / Math.max(1, Date.now() - t0) > .6;
+    if(dy > 80 || fast) closeEx(); else panel.style.transform = '';
+  };
+  panel.addEventListener('touchend', end, {passive:true});
+  panel.addEventListener('touchcancel', end, {passive:true});
+  panel.addEventListener('click', e => { if(Date.now() - noClick < 400){ e.preventDefault(); e.stopPropagation(); } }, true);
+})();
 $('exd-swap').onclick = () => { const i = exdIdx; closeEx(); if(i!==null) setTimeout(() => openPicker(i), 240); };
 addEventListener('keydown', ev => { if(ev.key==='Escape' && !$('exd').hidden) closeEx(); });
 function bindEx(root){
