@@ -1129,7 +1129,20 @@ renderControls(); renderAllLog(); generate();
 })();
 })();
 </script>
+<div id="upd" hidden style="position:fixed;left:16px;right:16px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;justify-content:center">
+  <button type="button" id="upd-btn" style="border:0;border-radius:999px;padding:11px 18px;background:var(--ink);color:var(--bg);font:inherit;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.2)">Nuova versione pronta · Aggiorna</button>
+</div>
 <script>
-if('serviceWorker' in navigator){ addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+if('serviceWorker' in navigator){
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  const hello = () => navigator.serviceWorker.controller && navigator.serviceWorker.controller.postMessage({type:'trenta-hello'});
+  addEventListener('load', () => setTimeout(hello, 2500));
+  navigator.serviceWorker.addEventListener('message', ev => {
+    if(ev.data && ev.data.type==='trenta-updated'){
+      const u=document.getElementById('upd'); u.hidden=false; u.style.display='flex';
+      document.getElementById('upd-btn').onclick = () => location.reload();
+    }
+  });
+}
 </script>
 </body></html>
