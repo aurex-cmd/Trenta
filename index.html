@@ -209,8 +209,11 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 @keyframes altf{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.ph.play img.alt{animation-duration:4s}}
 .fixb{position:absolute;bottom:13px;left:10px;background:var(--rust);color:#FFFFFF;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
-.sheet{position:fixed;inset:0;z-index:35;background:rgba(6,20,26,.45);display:flex;align-items:flex-end;justify-content:center}
-.sheet-in{background:var(--bg);width:100%;max-width:560px;max-height:82vh;overflow:auto;border-radius:24px 24px 0 0;display:flex;flex-direction:column;gap:10px;
+.sheet{position:fixed;inset:0;z-index:35;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none!important}
+.sheet-bg{position:absolute;inset:0;background:rgba(6,20,26,.45);opacity:0;transition:opacity .35s cubic-bezier(.22,1,.36,1)}
+.sheet.show .sheet-bg{opacity:1;transition-duration:.4s}
+.sheet-in{position:relative;transform:translateY(100%);transition:transform .35s cubic-bezier(.22,1,.36,1);box-shadow:0 -6px 24px rgba(0,0,0,.14);background:var(--bg);width:100%;max-width:560px;max-height:82vh;overflow:auto;border-radius:24px 24px 0 0;display:flex;flex-direction:column;gap:10px;
   padding:18px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .exd{position:fixed;inset:0;z-index:36;display:flex;align-items:flex-end;justify-content:center}
 .exd-bg{position:absolute;inset:0;background:rgba(6,20,26,.45);opacity:0;transition:opacity .35s cubic-bezier(.22,1,.36,1)}
@@ -248,7 +251,9 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 .exd-act svg{width:15px;height:15px}
 @media (prefers-reduced-motion:reduce){.exd-media.loop img.f1{animation-duration:5s}}
 [data-ex]{cursor:pointer}
-.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sheet.show .sheet-in{transform:none;transition-duration:.4s}
+.sheet-in::before{content:"";position:absolute;top:7px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--line)}
+.sheet-head{touch-action:none;padding-top:6px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .sheet-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .pick{width:100%;border:0;background:var(--soft);border-radius:16px;padding:8px;display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;text-align:left}
 .pick.on{box-shadow:inset 0 0 0 2px var(--rust)}
@@ -455,7 +460,8 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 </div>
 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-  <div class="sheet-in">
+  <div class="sheet-bg" id="sheet-bg"></div>
+  <div class="sheet-in" id="sheet-in">
     <div class="sheet-head"><h2 class="h2" id="sheet-title"></h2><button type="button" class="navb" id="sheet-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="note" id="sheet-note"></p>
     <ul class="sheet-list" id="sheet-list"></ul>
@@ -860,13 +866,12 @@ function closeEx(){
 }
 $('exd').addEventListener('click', ev => { if(ev.target.id==='exd-bg' || ev.target.closest('#exd-x')) closeEx(); });
 /* trascinando in giù si chiude: dall'immagine sempre, dal testo se è già in cima (come in Osteoclick) */
-(function(){
+function swipeClose(panel, body, handleSel, close){
   let y0 = null, x0 = 0, dy = 0, t0 = 0, mode = null, noClick = 0;
-  const panel = $('exd-in'), body = $('exd-body');
   panel.addEventListener('touchstart', e => {
     if(e.touches.length > 1){ y0 = null; return; }
     y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; t0 = Date.now();
-    mode = e.target.closest('#exd-media') ? 'drag' : null;
+    mode = e.target.closest(handleSel) ? 'drag' : null;
   }, {passive:true});
   panel.addEventListener('touchmove', e => {
     if(y0 === null) return;
@@ -889,14 +894,16 @@ $('exd').addEventListener('click', ev => { if(ev.target.id==='exd-bg' || ev.targ
     if(dy > 0) noClick = Date.now();
     panel.style.transition = '';
     const fast = dy > 30 && dy / Math.max(1, Date.now() - t0) > .6;
-    if(dy > 80 || fast) closeEx(); else panel.style.transform = '';
+    if(dy > 80 || fast) close(); else panel.style.transform = '';
   };
   panel.addEventListener('touchend', end, {passive:true});
   panel.addEventListener('touchcancel', end, {passive:true});
   panel.addEventListener('click', e => { if(Date.now() - noClick < 400){ e.preventDefault(); e.stopPropagation(); } }, true);
-})();
+}
+swipeClose($('exd-in'), $('exd-body'), '#exd-media', () => closeEx());
+swipeClose($('sheet-in'), $('sheet-in'), '.sheet-head', () => closePicker());
 $('exd-swap').onclick = () => { const i = exdIdx; closeEx(); if(i!==null) setTimeout(() => openPicker(i), 240); };
-addEventListener('keydown', ev => { if(ev.key==='Escape' && !$('exd').hidden) closeEx(); });
+addEventListener('keydown', ev => { if(ev.key!=='Escape') return; if(!$('exd').hidden) closeEx(); else if(!$('sheet').hidden) closePicker(); });
 function bindEx(root){
   root.querySelectorAll('[data-ex]').forEach(el => {
     const go = () => openEx(el.dataset.ex, el.dataset.q, el.dataset.i);
@@ -995,12 +1002,18 @@ function openPicker(i){
   $('sheet-note').textContent = cur.fix ? 'La variante che scegli resta tra i tuoi fissi anche le prossime volte.' : 'Esercizi dello stesso tipo, con l’attrezzatura che hai selezionato.';
   $('sheet-list').innerHTML = alts.map(e => `<li><button type="button" class="pick${e.id===cur.id?' on':''}" data-id="${e.id}">
       <span class="pth">${pic(e.id, e.n, 1)}</span><span class="pt"><b>${esc(e.n)}</b><span>${EQ[e.eq]} · ${esc(e.r)}</span></span></button></li>`).join('');
-  $('sheet').hidden = false;
+  const sh = $('sheet'); $('sheet-in').style.transform = ''; $('sheet-in').scrollTop = 0; sh.hidden = false; sh.offsetHeight; sh.classList.add('show');
+  document.documentElement.style.overflow = 'hidden';
+}
+function closePicker(){
+  const sh = $('sheet'); if(sh.hidden) return; sh.classList.remove('show');
+  $('sheet-in').style.transform = ''; document.documentElement.style.overflow = '';
+  setTimeout(() => { if(!sh.classList.contains('show')) sh.hidden = true; }, 350);
 }
 $('sheet').addEventListener('click', ev => {
-  if(ev.target.id==='sheet' || ev.target.closest('#sheet-close')){ $('sheet').hidden = true; return; }
+  if(ev.target.id==='sheet-bg' || ev.target.closest('#sheet-close')){ closePicker(); return; }
   const b = ev.target.closest('.pick'); if(!b) return;
-  setEx(pickIdx, exById(b.dataset.id)); $('sheet').hidden = true;
+  setEx(pickIdx, exById(b.dataset.id)); closePicker();
 });
 
 /* ---------- timeline ---------- */
