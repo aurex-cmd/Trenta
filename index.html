@@ -196,6 +196,14 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 .seg button{flex:1;border:0;background:transparent;padding:9px 4px;border-radius:10px;font-size:14px;font-weight:600;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+.lsearch{position:relative;margin:4px 0 14px}
+.lsearch>svg{position:absolute;left:14px;top:50%;width:18px;height:18px;margin-top:-9px;color:var(--muted);pointer-events:none}
+.lsearch input{width:100%;box-sizing:border-box;border:0;border-radius:14px;background:var(--soft);color:var(--ink);font:inherit;font-size:16px;padding:12px 44px 12px 42px;-webkit-appearance:none;appearance:none}
+.lsearch input::placeholder{color:var(--muted)}
+.lsearch input:focus{outline:2px solid var(--teal);outline-offset:0}
+.lsearch input::-webkit-search-cancel-button{display:none}
+.lsearch button{position:absolute;right:6px;top:50%;width:34px;height:34px;margin-top:-17px;border:0;border-radius:50%;background:transparent;color:var(--muted);display:grid;place-items:center}
+.lsearch button svg{width:16px;height:16px}
 .chip{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:8px 15px;font-size:14px;font-weight:600}
 .chip[aria-pressed="true"]{background:var(--teal-soft);border-color:var(--teal-soft);color:var(--ink)}
 .chip.fixed{cursor:default;color:var(--muted)}
@@ -412,8 +420,14 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 
   <!-- ESERCIZI -->
   <section class="tab" id="tab-esercizi" hidden>
+    <div class="lsearch" role="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input type="search" id="lib-q" placeholder="Cerca un esercizio" autocomplete="off" enterkeyhint="search" aria-label="Cerca un esercizio">
+      <button type="button" id="lib-q-x" hidden aria-label="Cancella la ricerca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+    </div>
     <div class="chips" id="lib-filter"></div>
     <div id="lib"></div>
+    <p class="note lempty" id="lib-empty" hidden>Nessun esercizio trovato. Prova con un’altra parola o togli il filtro dell’attrezzo.</p>
     <p class="note">Foto generate per Trenta.</p>
   </section>
 
@@ -1218,11 +1232,15 @@ function renderSession(){
 }
 
 /* ---------- library ---------- */
+const norm = t => String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,' ');
 function renderLib(){
   const opts = [['all','Tutti'],['bw',EQ.bw],['db',EQ.db],['kb',EQ.kb],['ez',EQ.ez],['row',EQ.row]];
   $('lib-filter').innerHTML = opts.map(([k,l])=>`<button type="button" class="chip" id="lf-${k}" data-k="${k}" aria-pressed="${libFilter===k}">${l}</button>`).join('');
   $('lib-filter').onclick = ev => { const b=ev.target.closest('button'); if(!b) return; libFilter=b.dataset.k; renderLib(); };
-  const list = EX.filter(e => libFilter==='all' || e.eq===libFilter);
+  const q = norm($('lib-q').value.trim());
+  const hay = e => norm([e.n, EQ[e.eq], PATN[e.p]].join(' '));
+  const list = EX.filter(e => (libFilter==='all' || e.eq===libFilter) && (!q || q.split(/\s+/).every(w => hay(e).includes(w))));
+  $('lib-empty').hidden = list.length > 0;
   const groups = Object.keys(PATN).map(p => [p, list.filter(e=>e.p===p)]).filter(g=>g[1].length);
   $('lib').innerHTML = groups.map(([p,items]) => `
     <div class="libsec"><h3 class="h2">${PATN[p]}</h3>
@@ -1247,6 +1265,9 @@ function showTab(t, fromHist){
 }
 $('back').onclick = () => showTab('oggi');
 addEventListener('popstate', ev => showTab((ev.state&&ev.state.tab)||'oggi', true));
+$('lib-q').addEventListener('input', () => { $('lib-q-x').hidden = !$('lib-q').value; renderLib(); });
+$('lib-q').addEventListener('keydown', ev => { if(ev.key==='Enter') $('lib-q').blur(); });
+$('lib-q-x').onclick = () => { $('lib-q').value = ''; $('lib-q-x').hidden = true; renderLib(); $('lib-q').focus(); };
 $('tabs').onclick = ev => { const b = ev.target.closest('button'); if(b) showTab(b.dataset.t); };
 
 /* ---------- audio ---------- */
