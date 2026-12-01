@@ -79,6 +79,16 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 .hero .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,var(--teal) 0%,transparent 38%)}
 .hero .regen{margin-top:auto;align-self:flex-start;border:0;background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 13px 7px 11px;font-size:13px;font-weight:700;display:inline-flex;gap:6px;align-items:center}
 .hero .regen svg{width:14px;height:14px}
+.hero .regen{transition:background-color .25s,color .25s}
+.hero .regen.done{background:#2F9E5F;color:#FFFFFF}
+.hero .regen .ok{width:15px;height:15px}
+.hero .regen .ok path{stroke-dasharray:24;stroke-dashoffset:24;animation:okdraw .35s .05s ease-out forwards}
+.hero .regen.done .lbl{animation:okin .25s ease-out}
+.hero .regen.pop{animation:okpop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes okdraw{to{stroke-dashoffset:0}}
+@keyframes okin{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+@keyframes okpop{0%{transform:scale(.92)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.hero .regen .ok path{animation:none;stroke-dashoffset:0}.hero .regen.pop,.hero .regen.done .lbl{animation:none}}
 
 /* week */
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
@@ -674,6 +684,8 @@ function weighted(list){
 }
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true,2200); }
 const eqOk = e => e.eq==='bw' || !!cfg.eq[e.eq];
+let regenT = null;
+const OK_SVG = '<svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const SWAP_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>';
 const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 
@@ -911,10 +923,17 @@ function renderSession(){
       <span class="eyebrow">Proposta per oggi</span>
       <h2>${esc(ZONES[cfg.zone].label)} in ${mins(tot)} minuti</h2>
       <span class="meta">${esc(F.label)} · ${m.rounds} ${m.rounds>1?'giri':'giro'} · ${m.work}″ / ${m.rest}″</span>
-      <button type="button" class="regen" id="regen">${SWAP_SVG}Rigenera</button>
+      <button type="button" class="regen" id="regen">${SWAP_SVG}<span class="lbl">Rigenera</span></button>
     </div>
     <div class="pic${STUDIO[heroEx.id]?' cutp':''}">${STUDIO[heroEx.id] ? `<img class="cut" src="${sv(STUDIO[heroEx.id].n+'_cut.webp')}" alt="" onload="if(this.naturalWidth<this.naturalHeight)this.classList.add('tall')">` : pic(heroEx.id, heroEx.n, 1)}</div>`;
-  $('regen').onclick = () => { generate(); toast('Nuova sessione pronta'); };
+  $('regen').onclick = () => {
+    generate();
+    const b = $('regen'); if(!b) return;
+    b.classList.add('done','pop'); b.setAttribute('aria-live','polite');
+    b.innerHTML = OK_SVG + '<span class="lbl">Rigenerato</span>';
+    clearTimeout(regenT);
+    regenT = setTimeout(() => { const n = $('regen'); if(!n) return; n.classList.remove('done','pop'); n.innerHTML = SWAP_SVG + '<span class="lbl">Rigenera</span>'; }, 1600);
+  };
   $('rail-aside').textContent = `${m.ex.length} esercizi × ${m.rounds}`;
   $('rail').innerHTML = m.ex.map((e,i)=>`
     <div class="xcard">
@@ -1129,20 +1148,54 @@ renderControls(); renderAllLog(); generate();
 })();
 })();
 </script>
-<div id="upd" hidden style="position:fixed;left:16px;right:16px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;justify-content:center">
-  <button type="button" id="upd-btn" style="border:0;border-radius:999px;padding:11px 18px;background:var(--ink);color:var(--bg);font:inherit;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.2)">Nuova versione pronta · Aggiorna</button>
+<style>
+.upd-ov{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:rgba(8,14,16,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .25s ease}
+.upd-ov.show{opacity:1}
+.upd-ov[hidden]{display:none!important}
+.upd-box{width:min(300px,100%);background:#FFFFFF;color:#0F1416;border-radius:24px;padding:26px 22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25);transform:translateY(10px) scale(.96);transition:transform .3s cubic-bezier(.2,1.2,.4,1)}
+.upd-ov.show .upd-box{transform:none}
+.upd-box img{width:72px;height:72px;border-radius:18px;display:block;margin:0 auto 14px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.upd-box h2{font-family:var(--f-display);font-weight:700;font-size:18px;letter-spacing:-.02em;margin:0 0 18px}
+.upd-btn{width:100%;border:0;border-radius:999px;padding:13px 16px;background:var(--rust);color:#FFFFFF;font:inherit;font-size:15px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background-color .25s}
+.upd-btn svg{width:17px;height:17px}
+.upd-btn.done{background:#2F9E5F}
+.upd-btn.done path{stroke-dasharray:24;stroke-dashoffset:24;animation:okdraw .35s .05s ease-out forwards}
+.upd-btn.busy{opacity:.75}
+</style>
+<div class="upd-ov" id="upd" hidden role="dialog" aria-modal="true" aria-labelledby="upd-title">
+  <div class="upd-box">
+    <img src="icons/icon-192.png" alt="">
+    <h2 id="upd-title">Nuova versione pronta</h2>
+    <button type="button" class="upd-btn" id="upd-btn">Aggiorna</button>
+  </div>
 </div>
 <script>
-if('serviceWorker' in navigator){
-  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
-  const hello = () => navigator.serviceWorker.controller && navigator.serviceWorker.controller.postMessage({type:'trenta-hello'});
-  addEventListener('load', () => setTimeout(hello, 2500));
-  navigator.serviceWorker.addEventListener('message', ev => {
-    if(ev.data && ev.data.type==='trenta-updated'){
-      const u=document.getElementById('upd'); u.hidden=false; u.style.display='flex';
-      document.getElementById('upd-btn').onclick = () => location.reload();
-    }
-  });
-}
+(function(){
+  const ov = document.getElementById('upd'), btn = document.getElementById('upd-btn');
+  const OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const open = () => { ov.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('show'))); };
+  const close = () => { ov.classList.remove('show'); setTimeout(() => { ov.hidden = true; }, 280); };
+  let just = false; try{ just = sessionStorage.getItem('trenta-just-updated') === '1'; sessionStorage.removeItem('trenta-just-updated'); }catch(e){}
+  if(just){
+    /* dopo il ricaricamento: il box mostra "Aggiornato" e si chiude */
+    btn.className = 'upd-btn done'; btn.innerHTML = OK + 'Aggiornato'; btn.disabled = true;
+    open(); setTimeout(close, 1500);
+  }
+  btn.onclick = () => {
+    btn.classList.add('busy'); btn.textContent = 'Aggiornamento…'; btn.disabled = true;
+    try{ sessionStorage.setItem('trenta-just-updated','1'); }catch(e){}
+    setTimeout(() => location.reload(), 250);
+  };
+  if('serviceWorker' in navigator){
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+    const hello = () => navigator.serviceWorker.controller && navigator.serviceWorker.controller.postMessage({type:'trenta-hello'});
+    addEventListener('load', () => setTimeout(hello, 2500));
+    navigator.serviceWorker.addEventListener('message', ev => {
+      if(ev.data && ev.data.type === 'trenta-updated' && ov.hidden && !just){
+        btn.className = 'upd-btn'; btn.textContent = 'Aggiorna'; btn.disabled = false; open();
+      }
+    });
+  }
+})();
 </script>
 </body></html>
