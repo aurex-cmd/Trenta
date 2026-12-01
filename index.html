@@ -80,9 +80,23 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 .hero .pic img.cut.ld{opacity:1}
 .hero .pic img.cut{inset:auto 3% 14px auto;width:auto;height:calc(100% - 30px);max-width:150%;object-fit:contain;object-position:bottom right}
 .hero .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,var(--teal) 0%,transparent 38%)}
+/* Proposta «copertina»: foto grande dietro il testo, scritte bianche su sfumatura scura */
+.hero{min-height:236px;grid-template-columns:1fr}
+.hero .txt{grid-column:1;grid-row:1;padding:22px 20px 20px 22px;max-width:62%;z-index:2}
+.hero .pic{position:absolute;inset:0;grid-column:1/-1}
+.hero .pic img.cut{inset:auto 3% -3% auto;height:auto;width:104%;max-width:none;transform:none}
+.hero .pic img.cut.tall,.hero .pic img.cut.tall.crop{inset:12px -3% auto auto;height:150%;width:auto;max-width:62%;object-fit:contain;object-position:top right;left:auto;transform:none}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(8,30,40,.78) 0%,rgba(8,30,40,.5) 38%,rgba(8,30,40,0) 68%)}
+.hero{color:#FFFFFF}
+.hero h2{font-size:27px}
+.hero .eyebrow{opacity:.85}
+.hero .meta{opacity:.95}
+.xcard .ph img{transform:scale(1.18);transform-origin:50% 50%}
+.sum li .ph img,.sum .th img{transform:scale(1.5);transform-origin:50% 62%}
 .hero .regen{margin-top:auto;align-self:flex-start;border:0;background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 13px 7px 11px;font-size:13px;font-weight:700;display:inline-flex;gap:6px;align-items:center}
 .hero .regen svg{width:14px;height:14px}
 .hero .regen{transition:background-color .25s,color .25s}
+.hero .regen:not(.done){background:#FFFFFF;color:#0F1416}
 .hero .regen.done{background:#2F9E5F;color:#FFFFFF}
 .hero .regen .ok{width:15px;height:15px}
 .hero .regen .ok path{stroke-dasharray:24;stroke-dashoffset:24;animation:okdraw .35s .05s ease-out forwards}
