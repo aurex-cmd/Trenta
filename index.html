@@ -157,8 +157,10 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 .xcard .ph{position:relative;aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:var(--teal)}
 .xcard .ph img,.xcard .ph .noimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .xcard .idx{position:absolute;top:10px;left:10px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.9);color:#0C2630;font-size:12px;font-weight:800;display:grid;place-items:center}
-.xcard .swap{position:absolute;bottom:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:#FFFFFF;color:#0C2630;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-.xcard .swap svg{width:16px;height:16px}
+/* cerchio piccolo come il numero, ma area di tocco di 40px */
+.xcard .swap{position:absolute;bottom:3px;right:3px;width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#0C2630;display:grid;place-items:center;padding:0}
+.xcard .swap::before{content:"";position:absolute;inset:7px;border-radius:50%;background:#FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.xcard .swap svg{width:13px;height:13px;position:relative}
 .xcard .name{font-weight:700;font-size:14.5px;line-height:1.25}
 .xcard .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
 
@@ -172,17 +174,18 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 .sum .th{width:56px;height:56px;border-radius:12px;overflow:hidden;position:relative;background:var(--teal)}
 .sum .th img,.sum .th .noimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .sum .th .noimg{font-size:9px;padding:6px}
-.sum .t b{display:block;font-size:15px}
+.sum .t b{display:block;font-family:var(--f-display);font-weight:700;font-size:16px;letter-spacing:-.01em}
 .sum .t span{font-size:13px;color:var(--muted)}
 .sum .chev{width:18px;height:18px;color:var(--muted);transition:transform .2s}
 .sum details[open] .chev{transform:rotate(180deg)}
-.sum ol{list-style:none;margin:0;padding:0 14px 10px 10px}
-.sum li{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
-.sum li .ph{position:relative;width:56px;height:56px;border-radius:12px;overflow:hidden;background:var(--teal)}
+.sum ol{list-style:none;margin:0 10px 10px;padding:2px 12px;background:var(--bg);border-radius:14px}
+.sum li{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.sum li:first-child{border-top:0}
+.sum li .ph{position:relative;width:44px;height:44px;border-radius:10px;overflow:hidden;background:var(--teal)}
 .sum li .ph img,.sum li .ph .noimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .sum li .ph .noimg{font-size:9px;padding:6px}
 .sum li b{display:block;font-weight:600;line-height:1.25}
-.sum li small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:2px}
+.sum li small{display:block;font-size:12px;color:var(--muted);line-height:1.35;margin-top:2px}
 .sum li .q{color:var(--muted);white-space:nowrap;font-size:13px}
 .sum-hint{font-size:13px;color:var(--muted);margin:-4px 0 10px}
 
@@ -205,7 +208,7 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 .ph.play img.alt{animation:altf 2.2s ease-in-out infinite}
 @keyframes altf{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.ph.play img.alt{animation-duration:4s}}
-.fixb{position:absolute;bottom:18px;left:10px;background:var(--rust);color:#FFFFFF;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
+.fixb{position:absolute;bottom:13px;left:10px;background:var(--rust);color:#FFFFFF;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
 .sheet{position:fixed;inset:0;z-index:35;background:rgba(6,20,26,.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet-in{background:var(--bg);width:100%;max-width:560px;max-height:82vh;overflow:auto;border-radius:24px 24px 0 0;display:flex;flex-direction:column;gap:10px;
   padding:18px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
