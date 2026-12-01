@@ -205,7 +205,7 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 .ph.anim,.xcard .nm{cursor:pointer}
 .xcard .swap{-webkit-touch-callout:none;user-select:none;touch-action:manipulation}
 .ph img.alt{opacity:0;transition:opacity .25s}
-.ph.play img.alt{animation:altf 2.2s ease-in-out infinite}
+.ph.play img.alt{animation:altf 2.6s ease-in-out infinite;animation-delay:var(--d,0s)}
 @keyframes altf{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.ph.play img.alt{animation-duration:4s}}
 .fixb{position:absolute;bottom:13px;left:10px;background:var(--rust);color:#FFFFFF;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
@@ -1182,7 +1182,7 @@ function renderSession(){
   $('rail-aside').textContent = `${m.ex.length} esercizi × ${m.rounds}`;
   $('rail').innerHTML = m.ex.map((e,i)=>`
     <div class="xcard">
-      <div class="ph" data-ex="${e.id}" data-q="${esc(e.r)}" data-i="${i}" role="button" tabindex="0" aria-label="Istruzioni per ${esc(e.n)}">${pic(e.id, e.n, 0)}<span class="idx">${i+1}</span>${e.fix?'<span class="fixb">Fisso</span>':''}
+      <div class="ph${STUDIO[e.id]&&STUDIO[e.id].f>1?' play':''}" style="--d:${(i*0.45).toFixed(2)}s" data-ex="${e.id}" data-q="${esc(e.r)}" data-i="${i}" role="button" tabindex="0" aria-label="Istruzioni per ${esc(e.n)}">${cardPic(e.id, e.n, 0)}<span class="idx">${i+1}</span>${e.fix?'<span class="fixb">Fisso</span>':''}
         <button type="button" class="swap" id="swap-${i}" data-i="${i}" aria-label="Cambia ${esc(e.n)} con un altro a caso" title="Cambia a caso (tieni premuto per l’elenco)">${SWAP_SVG}</button></div>
       <div class="nm" data-pick="${i}" role="button" tabindex="0" aria-label="Scegli dall’elenco un esercizio al posto di ${esc(e.n)}"><div class="name">${esc(e.n)}</div><div class="sub">${EQ[e.eq]} · ${esc(e.r)}</div></div>
     </div>`).join('');
