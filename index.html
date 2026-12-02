@@ -916,6 +916,7 @@ const HOW = {
 
 /* scheda dell'esercizio: istruzioni e partenza/arrivo in loop */
 const findEx = id => exById(id) || WARM.find(w => w.id===id) || COOL.find(w => w.id===id) || (ROW_WARM.id===id ? ROW_WARM : null);
+const CROP = {"c3":[0.58,100.0],"c5":[0.58,100.0],"c6":[0.58,100.0],"ca2":[0.627,96.9],"co1":[0.58,100.0],"co2":[0.58,100.0],"co3":[0.58,100.0],"co4":[0.632,95.2],"co5":[0.84,92.2],"hi1":[0.58,100.0],"hi2":[0.58,100.0],"hi5":[0.831,86.2],"pl1":[0.58,100.0],"pl2":[0.58,100.0],"pl5":[0.828,78.6],"pu1":[0.861,90.4],"pu2":[0.662,96.8],"pu3":[0.582,97.2],"pu4":[0.59,97.2],"pu8":[0.58,99.4],"row":[0.745,95.1],"w1":[0.718,95.9],"w2":[0.668,96.2],"w8":[0.58,100.0]}; // esercizi bassi e larghi: altezza della foto in scheda (frazione) e posizione verticale %
 let exdIdx = null;
 function openEx(id, q, i){
   const e = findEx(id); if(!e) return;
@@ -926,6 +927,9 @@ function openEx(id, q, i){
   m.innerHTML = STUDIO[id]
     ? `<img class="f0" src="${src(id,0,'c')}" alt="">${two ? `<img class="f1" src="${src(id,1,'c')}" alt=""><div class="lbl"><span class="a">Partenza</span><span class="b">Arrivo</span></div>` : ''}`
     : pic(id, e.n, 0);
+  const cr = STUDIO[id] && CROP[STUDIO[id].n];
+  m.style.aspectRatio = cr ? `1 / ${cr[0]}` : '';
+  if(cr) m.querySelectorAll('img').forEach(im => im.style.objectPosition = `50% ${cr[1]}%`);
   $('exd-title').textContent = e.n;
   $('exd-meta').textContent = [e.eq ? EQ[e.eq] : '', q || e.r || '', e.lv ? LEVELS[e.lv] : ''].filter(Boolean).join(' · ');
   const steps = HOW[id] || (e.c ? [e.c] : []);
