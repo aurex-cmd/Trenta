@@ -177,9 +177,17 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 .sum .t span{font-size:13px;color:var(--muted)}
 .sum .chev{width:18px;height:18px;color:var(--muted);transition:transform .2s}
 .sum details[open] .chev{transform:rotate(180deg)}
-.sum ol{list-style:none;margin:0 10px 10px;padding:2px 12px;background:var(--bg);border-radius:14px}
-.sum li{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
-.sum li:first-child{border-top:0}
+.sum ol{list-style:none;margin:0 10px 10px;padding:2px 12px;background:var(--bg);border-radius:14px;overflow:hidden}
+.sum li{position:relative;overflow:hidden;font-size:14px;touch-action:pan-y;-webkit-user-select:none;user-select:none;margin:0 -12px}
+.sum li .sw-fg{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:9px 12px;background:var(--bg);position:relative;z-index:1;will-change:transform}
+.sum li .sw-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:13px;font-weight:700;color:#fff;opacity:0}
+.sum li .sw-bg span{display:inline-flex;align-items:center;gap:6px}
+.sum li .sw-bg svg{width:16px;height:16px}
+.sum li.r .sw-bg{opacity:1;background:var(--teal-deep)} .sum li.r .sw-bg .del{visibility:hidden}
+.sum li.l .sw-bg{opacity:1;background:var(--rust)} .sum li.l .sw-bg .chg{visibility:hidden}
+.sum li.gone{transition:height .22s ease,opacity .22s ease;opacity:0}
+.sum li::after{content:"";position:absolute;left:12px;right:12px;top:0;height:1px;background:var(--line);z-index:2}
+.sum li:first-child::after{display:none}
 .sum li .ph{position:relative;width:44px;height:44px;border-radius:10px;overflow:hidden;background:var(--teal)}
 .sum li .ph img,.sum li .ph .noimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .sum li .ph .noimg{font-size:9px;padding:6px}
@@ -419,7 +427,7 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 
     <div>
       <div class="sec-head"><h2 class="h2">Riepilogo</h2></div>
-      <p class="sum-hint">Tutta la sessione in ordine: riscaldamento, circuito e allungamenti finali. Apri una parte per vedere gli esercizi; tocca un esercizio per le istruzioni e il movimento.</p>
+      <p class="sum-hint">Tutta la sessione in ordine: riscaldamento, circuito e allungamenti finali. Apri una parte per vedere gli esercizi; tocca un esercizio per le istruzioni. Scorri verso sinistra per toglierlo, verso destra per cambiarlo con un altro a caso.</p>
       <div class="sum" id="sum"></div>
     </div>
 
@@ -977,7 +985,7 @@ $('exd-swap').onclick = () => { const i = exdIdx; closeEx(); if(i!==null) setTim
 addEventListener('keydown', ev => { if(ev.key!=='Escape') return; if(!$('exd').hidden) closeEx(); else if(!$('sheet').hidden) closePicker(); });
 function bindEx(root){
   root.querySelectorAll('[data-ex]').forEach(el => {
-    const go = () => openEx(el.dataset.ex, el.dataset.q, el.dataset.i);
+    const go = () => { if(el._swiped) return; openEx(el.dataset.ex, el.dataset.q, el.dataset.i); };
     el.onclick = go; el.onkeydown = ev => { if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); go(); } };
   });
 }
@@ -1279,6 +1287,52 @@ async function removeSession(id){
 }
 
 /* ---------- session views ---------- */
+
+/* ---------- riepilogo: scorri a sinistra = togli, a destra = cambia a caso ---------- */
+function editSum(sec, i, act){
+  const s = session;
+  if(sec==='main'){
+    if(act==='del'){ if(s.main.ex.length<=1){ toast('Nel circuito serve almeno un esercizio'); return false; } s.main.ex.splice(i,1); renderSession(); return true; }
+    swap(i); return true;
+  }
+  const list = s[sec], pool = sec==='warm' ? WARM : COOL;
+  if(act==='del'){ if(list.length<=1){ toast('Tienine almeno uno'); return false; } list.splice(i,1); renderSession(); return true; }
+  const alts = pool.filter(x => !list.some(y => y.id===x.id));
+  if(!alts.length){ toast('Non ci sono altri esercizi da proporre'); return false; }
+  const pick = alts[Math.floor(Math.random()*alts.length)];
+  list[i] = {...pick, r:'', dur:list[i].dur}; renderSession(); return true;
+}
+function bindSwipe(root){
+  root.querySelectorAll('li[data-sec]').forEach(li => {
+    const fg = li.querySelector('.sw-fg'); let x0=0, y0=0, dx=0, mode=null, id=null;
+    const reset = anim => { fg.style.transition = anim ? 'transform .25s cubic-bezier(.22,1,.36,1)' : ''; fg.style.transform = ''; li.classList.remove('l','r'); };
+    li.addEventListener('pointerdown', ev => { if(ev.pointerType==='mouse' && ev.button) return; x0=ev.clientX; y0=ev.clientY; dx=0; mode=null; id=ev.pointerId; fg.style.transition=''; });
+    li.addEventListener('pointermove', ev => {
+      if(ev.pointerId!==id || mode==='v') return;
+      const mx = ev.clientX-x0, my = ev.clientY-y0;
+      if(!mode){ if(Math.abs(mx)>8 && Math.abs(mx)>Math.abs(my)*1.2){ mode='h'; try{ li.setPointerCapture(id); }catch(e){} } else if(Math.abs(my)>8){ mode='v'; return; } else return; }
+      const w = li.offsetWidth, lim = w*.45; dx = Math.abs(mx) <= lim ? mx : Math.sign(mx)*(lim + (Math.abs(mx)-lim)*.3);
+      fg.style.transform = `translateX(${dx}px)`; li.classList.toggle('l', dx<0); li.classList.toggle('r', dx>0);
+    });
+    const end = ev => {
+      if(ev.pointerId!==id) return; id=null;
+      if(mode!=='h'){ mode=null; return; }
+      li._swiped = true; setTimeout(() => li._swiped = false, 350);
+      const w = li.offsetWidth, go = Math.abs(dx) > Math.min(90, w*.3);
+      if(!go){ reset(true); mode=null; return; }
+      const sec = li.dataset.sec, i = +li.dataset.si;
+      if(dx<0){
+        const list = sec==='main' ? session.main.ex : session[sec];
+        if(list.length<=1){ reset(true); editSum(sec, i, 'del'); mode=null; return; }
+        fg.style.transition = 'transform .2s ease-in'; fg.style.transform = `translateX(${-w}px)`;
+        setTimeout(() => { li.style.height = li.offsetHeight+'px'; li.offsetHeight; li.classList.add('gone'); li.style.height = '0px'; }, 180);
+        setTimeout(() => editSum(sec, i, 'del'), 420);
+      } else { reset(true); setTimeout(() => editSum(sec, i, 'chg'), 200); }
+      mode=null;
+    };
+    li.addEventListener('pointerup', end); li.addEventListener('pointercancel', ev => { if(ev.pointerId===id){ id=null; mode=null; reset(true); } });
+  });
+}
 function renderSession(){
   const s = session, m = s.main, tot = totalSec();
   const sum = a => a.reduce((x,y)=>x+y.dur,0);
@@ -1320,15 +1374,17 @@ function renderSession(){
       <summary><div class="th">${pic(thumbId, thumbName, 0)}</div><div class="t"><b>${title}</b><span>${meta}</span></div>${CHEV}</summary>
       <ol>${items}</ol>
     </details>`;
-  const li = (id, n, c, q) => `<li data-ex="${id}" data-q="${q}" role="button" tabindex="0" aria-label="Istruzioni per ${esc(n)}"><div class="ph">${pic(id, n, 0)}</div><div><b>${esc(n)}</b>${c?`<small>${esc(c)}</small>`:''}</div><span class="q">${q}</span></li>`;
+  const li = (id, n, c, q, sec, i) => `<li data-ex="${id}" data-q="${q}" data-sec="${sec}" data-si="${i}" role="button" tabindex="0" aria-label="Istruzioni per ${esc(n)}"><span class="sw-bg" aria-hidden="true"><span class="chg">${SWAP_SVG}Cambia</span><span class="del">Togli<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></span><div class="sw-fg"><div class="ph">${pic(id, n, 0)}</div><div><b>${esc(n)}</b>${c?`<small>${esc(c)}</small>`:''}</div><span class="q">${q}</span></div></li>`;
+  const openSec = new Set([...$('sum').querySelectorAll('details[open]')].map(d => d.id));
   $('sum').innerHTML =
     row('warm','Riscaldamento', `${s.warm.length} esercizi · ${fmt(sum(s.warm))}`, s.warm[0].id, s.warm[0].n,
-      s.warm.map(w=>li(w.id, w.n, w.c, fmt(w.dur))).join('')) +
+      s.warm.map((w,i)=>li(w.id, w.n, w.c, fmt(w.dur), 'warm', i)).join('')) +
     row('main','Circuito', `${m.rounds} ${m.rounds>1?'giri':'giro'} · ${fmt(mainSec)} · ${m.rr}″ tra i giri`, heroEx.id, heroEx.n,
-      m.ex.map(e=>li(e.id, e.n, (e.fix?'Fisso · ':'')+EQ[e.eq], esc(e.r))).join('')) +
-    row('cool','Defaticamento', `${s.cool.length} allungamenti · ${fmt(sum(s.cool))}`, s.cool[2].id, s.cool[2].n,
-      s.cool.map(w=>li(w.id, w.n, w.c, fmt(w.dur))).join(''));
-  bindEx($('sum'));
+      m.ex.map((e,i)=>li(e.id, e.n, (e.fix?'Fisso · ':'')+EQ[e.eq], esc(e.r), 'main', i)).join('')) +
+    row('cool','Defaticamento', `${s.cool.length} allungamenti · ${fmt(sum(s.cool))}`, s.cool[Math.min(2,s.cool.length-1)].id, s.cool[Math.min(2,s.cool.length-1)].n,
+      s.cool.map((w,i)=>li(w.id, w.n, w.c, fmt(w.dur), 'cool', i)).join(''));
+  openSec.forEach(id => { const d = $(id); if(d) d.open = true; });
+  bindEx($('sum')); bindSwipe($('sum'));
   $('start-t').textContent = fmt(tot);
 }
 
