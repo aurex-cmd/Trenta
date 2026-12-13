@@ -409,10 +409,10 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 /* ---------- WOD: tema nero ---------- */
 .mode{margin-bottom:-14px}
 #wodfmt[hidden]{display:none}
-:root.wod{--bg:#0A0A0B;--soft:#17171A;--line:#2A2A2E;--ink:#F3F3F3;--muted:#A0A0A6;--teal-soft:#2B2B30;--teal-deep:#E0E0E0;--rust:#D2533F;--sil:#26262A;--mbase:#3A3A40;color-scheme:dark}
-:root.wod body{background:var(--bg)}
+/* CrossFit: l'interfaccia segue il tema scelto; solo le foto sono su nero */
 :root.wod{--grad:linear-gradient(140deg,#1E1E22 0%,#121215 50%,#08080A 100%)}
 :root.wod .p-media.studio{background:#0E0E10}
+:root.wod .xcard .ph,:root.wod .sum li .ph,:root.wod .sum .th,:root.wod .pick .pth{background:#141416}
 :root.wod .hero{color:#F3F3F3;background:#0A0A0B}
 .hero .pic.xf{position:absolute;inset:0}
 .hero .pic.xf::after{display:none}
@@ -1286,8 +1286,8 @@ function applyTheme(){
   const dark = theme==='dark' || (theme==='auto' && darkMQ && darkMQ.matches);
   const wodOn = typeof cfg!=='undefined' && cfg.mode==='wod';
   root.classList.toggle('wod', wodOn);
-  root.classList.toggle('is-dark', dark || wodOn);
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', wodOn ? '#0A0A0B' : dark ? '#171D21' : '#FFFFFF'));
+  root.classList.toggle('is-dark', dark);
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', dark ? '#171D21' : '#FFFFFF'));
 }
 function setTheme(t){ theme = t; store.set('theme', t); applyTheme(); }
 applyTheme();
