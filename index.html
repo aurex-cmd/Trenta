@@ -304,7 +304,9 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 .stat{background:var(--teal);color:var(--teal-ink);border-radius:22px;padding:20px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .stat .big{font-family:var(--f-display);font-weight:700;font-size:44px;line-height:1;letter-spacing:-.04em}
 .stat .big small{font-size:17px;opacity:.65;letter-spacing:0}
-.stat p{margin:6px 0 0;font-size:15px;font-weight:600;opacity:.8}
+.stat > div{flex:1 1 0;min-width:0}
+.stat > div:first-child{flex-grow:1.2}
+.stat p{text-wrap:balance;margin:6px 0 0;font-size:15px;font-weight:600;opacity:.8}
 .loglist{list-style:none;margin:0;padding:0}
 .loglist li{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px}
 .loglist li span:last-child{color:var(--muted);font-weight:600}
@@ -1358,8 +1360,8 @@ function renderCal(){
   const inMonth = sessions.filter(x => { const d = new Date(x.d); return d.getFullYear()===y && d.getMonth()===mo; });
   const mMin = inMonth.reduce((a,x)=>a+x.s,0), streak = streakWeeks();
   const monthName = calMonth.toLocaleDateString('it-IT',{month:'long'});
-  $('stat').innerHTML = `<div><div class="big num">${inMonth.length}</div><p>${inMonth.length===1?'allenamento':'allenamenti'} a ${esc(monthName)} · ${mins(mMin)} minuti</p></div>
-    <div style="text-align:right"><div class="big num" style="font-size:28px">${streak}</div><p>${streak===1?'settimana':'settimane'} di fila<br>con l’obiettivo</p></div>`;
+  $('stat').innerHTML = `<div><div class="big num">${inMonth.length}</div><p>${inMonth.length===1?'allenamento':'allenamenti'} a&nbsp;${esc(monthName)}<br>${mins(mMin)} minuti in tutto</p></div>
+    <div style="text-align:right"><div class="big num" style="font-size:28px">${streak}</div><p>${streak===1?'settimana':'settimane'} di fila con l’obiettivo</p></div>`;
   $('cal-title').textContent = MESE(calMonth);
   const off = (new Date(y,mo,1).getDay()+6)%7, nd = new Date(y,mo+1,0).getDate();
   let html = DAYS.map(d => `<div class="dow">${d}</div>`).join('') + '<div class="cd empty"></div>'.repeat(off);
