@@ -1529,10 +1529,10 @@ function renderSession(){
   };
   const wh = $('wodfmt-hint'); wh.hidden = !m.wod;
   if(m.wod) wh.textContent = {
-    amrap:`Più giri possibili in ${m.wod.T} minuti: ripeti la lista da capo e tocca «+1 giro» ogni volta che la finisci.`,
+    amrap:`Hai ${m.wod.T} minuti: fai gli esercizi della lista uno dopo l'altro, poi ricomincia da capo. Ogni volta che finisci la lista tocca «+1 giro»: conta quanti giri riesci a fare.`,
     emom:`A ogni bip parte un minuto: fai le ripetizioni dell'esercizio indicato e riposa fino al bip successivo. Poi tocca all'esercizio dopo, per ${m.wod.T} minuti.`,
-    fortime:`21, poi 15, poi 9 ripetizioni di ogni esercizio, il prima possibile. Tempo massimo ${m.wod.T} minuti: tocca «Finito» quando hai fatto.`,
-    tabata:`20″ a tutta e 10″ di pausa, 8 volte per esercizio, poi 1′ di pausa prima del successivo. Fai più ripetizioni che puoi.`}[m.wod.fmt];
+    fortime:`Fai 21 ripetizioni di ogni esercizio, poi 15 di ciascuno, poi 9. Il cronometro corre: quando hai finito tocca «Finito». Hai al massimo ${m.wod.T} minuti.`,
+    tabata:`Per ogni esercizio: 20 secondi a tutta e 10 di riposo, ripetuti 8 volte (4 minuti). Poi 1 minuto di pausa e passi all'esercizio dopo.`}[m.wod.fmt];
   $('rail-aside').textContent = m.wod ? `${m.ex.length} movimenti` : `${m.ex.length} esercizi × ${m.rounds}`;
   $('rail').innerHTML = m.ex.map((e,i)=>`
     <div class="xcard">
