@@ -130,12 +130,17 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
 .dow{font-size:12px;font-weight:700;color:var(--muted);text-align:center;padding-bottom:2px}
 .cd{position:relative;aspect-ratio:1/1;border:0;border-radius:14px;background:var(--soft);font-size:15px;font-weight:600;display:grid;place-items:center;min-width:0}
 .cd.empty{background:transparent}
-.cd.future{color:var(--muted);opacity:.55}
+.cd.future{background:transparent;color:var(--muted);opacity:.45;font-weight:500}
 .cd.done{background:var(--grad);color:var(--teal-ink);font-weight:800}
 .cd.done::after{content:"";position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:var(--rust)}
 .cd .n2{position:absolute;top:4px;right:6px;font-size:12px;font-weight:800}
-.cd.today{box-shadow:inset 0 0 0 2px var(--ink)}
-.cd.sel{outline:3px solid var(--rust);outline-offset:1px}
+.cd.today{box-shadow:inset 0 0 0 2.5px var(--rust);color:var(--rust);font-weight:800}
+.cd.xf{background:#2E3034;color:#FFFFFF}
+.cd.mix{background:linear-gradient(135deg,#8FC6E4 0 50%,#2E3034 50% 100%);color:#FFFFFF;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.cd.done.today{color:var(--rust);text-shadow:none}
+.cd.done.today.xf,.cd.done.today.mix{color:#FFFFFF}
+.cd.sel{outline:2px solid var(--ink);outline-offset:2px}
+.cd.today.sel{outline:none}
 .legend{display:flex;gap:16px;font-size:13px;color:var(--muted);flex-wrap:wrap}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:14px;height:14px;border-radius:5px;display:inline-block}
@@ -495,7 +500,7 @@ section.tab{display:flex;flex-direction:column;gap:30px;padding-top:8px}
         <button type="button" class="navb" id="cal-next" aria-label="Mese successivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
       <div class="cal-grid" id="cal-grid"></div>
-      <div class="legend"><span><i style="background:var(--grad)"></i>Allenamento fatto</span><span><i style="box-shadow:inset 0 0 0 2px var(--ink)"></i>Oggi</span></div>
+      <div class="legend"><span><i style="background:var(--grad)"></i>Circuito</span><span><i style="background:#2E3034"></i>CrossFit</span><span><i style="box-shadow:inset 0 0 0 2px var(--rust)"></i>Oggi</span></div>
     </div>
     <div class="dayp" id="dayp"></div>
   </section>
@@ -1360,7 +1365,8 @@ function renderCal(){
   let html = DAYS.map(d => `<div class="dow">${d}</div>`).join('') + '<div class="cd empty"></div>'.repeat(off);
   for(let i=1;i<=nd;i++){
     const k = `${y}-${String(mo+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`, list = byDay[k] || [];
-    const cls = ['cd', list.length?'done':'', k===today?'today':'', k>today?'future':'', k===selDay?'sel':''].join(' ');
+    const nx = list.filter(x=>x.f==='wod').length, kind = !list.length ? '' : nx===list.length ? 'xf' : nx ? 'mix' : '';
+    const cls = ['cd', list.length?'done':'', kind, k===today?'today':'', k>today?'future':'', k===selDay?'sel':''].join(' ');
     html += `<button type="button" class="${cls}" id="cd-${k}" data-k="${k}" aria-label="${i} ${esc(monthName)}${list.length?': '+list.length+' allenamento':''}">${i}${list.length>1?`<span class="n2">×${list.length}</span>`:''}</button>`;
   }
   $('cal-grid').innerHTML = html;
